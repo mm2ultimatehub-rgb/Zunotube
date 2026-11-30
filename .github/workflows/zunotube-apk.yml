@@ -60,7 +60,8 @@ jobs:
             echo "Release APK was not produced." >&2
             exit 1
           fi
-          if apksigner verify "$APK" >/dev/null 2>&1; then
+          APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "$APKSIGNER" ] && "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
             OUT="ZunoTube_v${VERSION_NAME}.apk"
             echo "APK signature: verified" >> "$GITHUB_STEP_SUMMARY"
           else
