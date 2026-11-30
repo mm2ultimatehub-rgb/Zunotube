@@ -181,13 +181,13 @@ class NewVersionWorker(
 
         /**
          * Start a new worker which checks if all conditions for performing a version check are met,
-         * fetches the API endpoint [.NEWPIPE_API_URL] containing info about the latest NewPipe
-         * version and displays a notification about an available update if one is available.
+         * fetches the latest release from the ZunoTube GitHub repository and displays
+         * an update notification when a newer release is available.
          * <br></br>
          * Following conditions need to be met, before data is requested from the server:
          *
-         *  *  The app is signed with the correct signing key (by TeamNewPipe / schabi).
-         * If the signing key differs from the one used upstream, the update cannot be installed.
+         *  *  The app uses the persistent ZunoTube release signing key. Every update
+         * must use the same key as the installed version.
          *  * The user enabled searching for and notifying about updates in the settings.
          *  * The app did not recently check for updates.
          * We do not want to make unnecessary connections and DOS our servers.
