@@ -183,6 +183,10 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             }
             return true;
         }
+        if (item.getItemId() == R.id.action_settings) {
+            NavigationHelper.openSettings(activity);
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 
