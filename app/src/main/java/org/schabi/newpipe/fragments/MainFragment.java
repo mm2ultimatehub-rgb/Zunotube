@@ -89,7 +89,13 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         youtubeRestrictedModeEnabledKey = getString(R.string.youtube_restricted_mode_enabled);
         youtubeRestrictedModeEnabled = prefs.getBoolean(youtubeRestrictedModeEnabledKey, false);
         mainTabsPositionKey = getString(R.string.main_tabs_position_key);
-        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, false);
+        if (!prefs.getBoolean("zuno_bottom_navigation_migrated", false)) {
+            prefs.edit()
+                    .putBoolean(mainTabsPositionKey, true)
+                    .putBoolean("zuno_bottom_navigation_migrated", true)
+                    .apply();
+        }
+        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, true);
     }
 
     @Override
@@ -123,7 +129,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             setupTabs();
         }
 
-        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, false);
+        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, true);
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
@@ -208,13 +214,14 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             if (tabToSet != null) {
                 final Tab tab = tabsList.get(i);
                 tabToSet.setIcon(tab.getTabIconRes(requireContext()));
+                tabToSet.setText(tab.getTabName(requireContext()));
                 tabToSet.setContentDescription(tab.getTabName(requireContext()));
             }
         }
     }
 
     private void updateTitleForTab(final int tabPosition) {
-        setTitle(tabsList.get(tabPosition).getTabName(requireContext()));
+        setTitle(R.string.app_name);
     }
 
     public void commitPlaylistTabs() {
@@ -247,11 +254,22 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabLayout.setBackgroundColor(ThemeHelper.resolveColorFromAttr(requireContext(),
                 bottom ? android.R.attr.windowBackground : R.attr.colorPrimary));
 
-        @ColorInt final int iconColor = ThemeHelper.resolveColorFromAttr(
+        @ColorInt final int accentColor = ThemeHelper.resolveColorFromAttr(
                 requireContext(), android.R.attr.colorAccent);
-        tabLayout.setTabRippleColor(ColorStateList.valueOf(iconColor).withAlpha(32));
-        tabLayout.setTabIconTint(ColorStateList.valueOf(iconColor));
-        tabLayout.setSelectedTabIndicatorColor(iconColor);
+        @ColorInt final int mutedColor = requireContext().getColor(R.color.zuno_muted);
+        @ColorInt final int textColor = requireContext().getColor(R.color.zuno_text);
+        final int[][] navigationStates = new int[][]{
+                new int[]{android.R.attr.state_selected},
+                new int[]{}
+        };
+        final ColorStateList navigationTint = new ColorStateList(
+                navigationStates, new int[]{accentColor, mutedColor});
+        final ColorStateList navigationText = new ColorStateList(
+                navigationStates, new int[]{textColor, mutedColor});
+        tabLayout.setTabRippleColor(ColorStateList.valueOf(accentColor).withAlpha(28));
+        tabLayout.setTabIconTint(navigationTint);
+        tabLayout.setTabTextColors(navigationText);
+        tabLayout.setSelectedTabIndicatorColor(accentColor);
     }
 
     @Override

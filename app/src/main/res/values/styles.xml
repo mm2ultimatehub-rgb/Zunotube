@@ -155,4 +155,10 @@
 
     <style name="RouterActivityThemeDark" parent="Base.RouterActivityThemeDark" />
 
+    <style name="Zuno.MainTabText" parent="TextAppearance.Design.Tab">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
 </resources>

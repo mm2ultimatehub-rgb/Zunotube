@@ -8,13 +8,17 @@
     <org.schabi.newpipe.views.ScrollableTabLayout
         android:id="@+id/main_tab_layout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="64dp"
         android:layout_alignParentTop="true"
-        android:background="?attr/colorPrimary"
-        app:tabRippleColor="@color/white"
-        app:tabIconTint="@color/white"
-        app:tabIndicatorColor="@color/white"
+        android:background="?attr/windowBackground"
+        app:tabRippleColor="@color/zuno_red_soft"
+        app:tabIconTint="@color/zuno_muted"
+        app:tabIndicatorColor="@color/zuno_red"
         app:tabGravity="fill"
+        app:tabTextAppearance="@style/Zuno.MainTabText"
+        app:tabTextColor="@color/zuno_muted"
+        app:tabSelectedTextColor="@color/zuno_text"
+        app:tabInlineLabel="false"
         app:tabMinWidth="60dp" />
 
     <androidx.viewpager.widget.ViewPager
