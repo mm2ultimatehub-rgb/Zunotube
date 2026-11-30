@@ -95,7 +95,7 @@ configure<ApplicationExtension> {
                 resValue("string", "app_name", "ZunoTube Continuous")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "NewPipe $workingBranch")
+                resValue("string", "app_name", "ZunoTube $workingBranch")
             }
         }
     }
