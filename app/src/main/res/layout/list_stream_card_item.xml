@@ -60,7 +60,6 @@
         android:layout_marginTop="@dimen/margin_small"
         android:textAppearance="?textAppearanceListItem"
         android:textColor="@color/zuno_text"
-        android:textColor="@color/zuno_text"
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@id/itemThumbnailView"
         app:layout_constraintTop_toBottomOf="@id/itemThumbnailView"
