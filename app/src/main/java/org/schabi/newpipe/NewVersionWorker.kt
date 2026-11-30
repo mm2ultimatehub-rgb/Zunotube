@@ -16,8 +16,8 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.grack.nanojson.JsonParser
-import com.grack.nanojson.JsonParserException
+import org.json.JSONException
+import org.json.JSONObject
 import java.io.IOException
 import org.schabi.newpipe.extractor.downloader.Response
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
@@ -104,8 +104,8 @@ class NewVersionWorker(
             }
         }
 
-        // Make a network request to get latest NewPipe data.
-        val response = DownloaderImpl.getInstance().get(NEWPIPE_API_URL)
+        // Make a network request to get latest ZunoTube release data.
+        val response = DownloaderImpl.getInstance().get(ZUNOTUBE_RELEASES_API_URL)
         handleResponse(response)
     }
 
@@ -124,21 +124,38 @@ class NewVersionWorker(
             }
         }
 
-        // Parse the json from the response.
+        // Read the latest release published in this repository. The release body
+        // carries the monotonically increasing Android version code.
         try {
-            val newpipeVersionInfo = JsonParser.`object`()
-                .from(response.responseBody()).getObject("flavors")
-                .getObject("newpipe")
+            val release = JSONObject(response.responseBody())
+            val versionName = release.optString("tag_name").removePrefix("v")
+            val releaseNotes = release.optString("body")
+            val versionCode = Regex(
+                """(?im)^version code:\\s*(\\d+)\\s*$"""
+            ).find(releaseNotes)?.groupValues?.get(1)?.toIntOrNull()
+            val assets = release.optJSONArray("assets")
+            var apkLocationUrl: String? = null
 
-            val versionName = newpipeVersionInfo.getString("version")
-            val versionCode = newpipeVersionInfo.getInt("version_code")
-            val apkLocationUrl = newpipeVersionInfo.getString("apk")
-            compareAppVersionAndShowNotification(versionName, apkLocationUrl, versionCode)
-        } catch (e: JsonParserException) {
-            // Most likely something is wrong in data received from NEWPIPE_API_URL.
-            // Do not alarm user and fail silently.
+            if (assets != null) {
+                for (index in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(index) ?: continue
+                    val name = asset.optString("name")
+                    if (name.endsWith(".apk", ignoreCase = true)) {
+                        apkLocationUrl = asset.optString("browser_download_url")
+                            .takeIf { it.isNotBlank() }
+                        if (apkLocationUrl != null) break
+                    }
+                }
+            }
+
+            if (versionName.isNotBlank() && versionCode != null && apkLocationUrl != null) {
+                compareAppVersionAndShowNotification(versionName, apkLocationUrl, versionCode)
+            } else if (DEBUG) {
+                Log.w(TAG, "Latest ZunoTube release has no version code or APK asset")
+            }
+        } catch (e: JSONException) {
             if (DEBUG) {
-                Log.w(TAG, "Could not get NewPipe API: invalid json", e)
+                Log.w(TAG, "Could not parse latest ZunoTube release JSON", e)
             }
         }
     }
@@ -148,7 +165,7 @@ class NewVersionWorker(
             checkNewVersion()
             Result.success()
         } catch (e: IOException) {
-            Log.w(TAG, "Could not fetch NewPipe API: probably network problem", e)
+            Log.w(TAG, "Could not fetch ZunoTube release API: probably network problem", e)
             Result.failure()
         } catch (e: ReCaptchaException) {
             Log.e(TAG, "ReCaptchaException should never happen here.", e)
