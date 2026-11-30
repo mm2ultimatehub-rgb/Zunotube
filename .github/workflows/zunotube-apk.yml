@@ -3,6 +3,7 @@ name: Build and publish signed ZunoTube APK
 on:
   push:
     branches:
+      - dev
       - zuno-customize
   workflow_dispatch:
     inputs:
