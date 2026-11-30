@@ -167,8 +167,10 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
           RELEASE_VERSION: ${{ steps.version.outputs.version_name }}
           RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          RELEASE_TARGET_SHA: ${{ github.sha }}
         run: |
           gh release create "$RELEASE_TAG" "$APK_FILE" "$SHA_FILE" \
+            --target "$RELEASE_TARGET_SHA" \
             --title "ZunoTube $RELEASE_VERSION" \
             --latest \
             --notes "ZunoTube Android release.
