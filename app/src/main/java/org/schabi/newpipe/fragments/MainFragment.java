@@ -225,7 +225,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
     }
 
     private void updateTitleForTab(final int tabPosition) {
-        setTitle(R.string.app_name);
+        setTitle(getString(R.string.app_name));
     }
 
     public void commitPlaylistTabs() {
