@@ -27,6 +27,16 @@ val normalizedWorkingBranch = workingBranch
     .replaceFirst("^[^A-Za-z]+".toRegex(), "")
     .replace("[^0-9A-Za-z]+".toRegex(), "")
 
+val zunoStorePath = providers.environmentVariable("ZUNOTUBE_KEYSTORE_PATH").orNull
+val zunoStorePassword = providers.environmentVariable("ZUNOTUBE_KEYSTORE_PASSWORD").orNull
+val zunoKeyAlias = providers.environmentVariable("ZUNOTUBE_KEY_ALIAS").orNull
+val zunoKeyPassword = providers.environmentVariable("ZUNOTUBE_KEY_PASSWORD").orNull
+val hasZunoReleaseSigning = !zunoStorePath.isNullOrBlank()
+    && !zunoStorePassword.isNullOrBlank()
+    && !zunoKeyAlias.isNullOrBlank()
+    && !zunoKeyPassword.isNullOrBlank()
+    && file(zunoStorePath).isFile
+
 kotlin {
     jvmToolchain(21)
 }
@@ -40,8 +50,8 @@ configure<ApplicationExtension> {
     namespace = NEWPIPE_APPLICATION_ID_OLD
 
     defaultConfig {
-        applicationId = NEWPIPE_APPLICATION_ID_OLD
-        resValue("string", "app_name", "NewPipe")
+        applicationId = ZUNO_APPLICATION_ID
+        resValue("string", "app_name", "ZunoTube")
         minSdk {
             version = release(NEWPIPE_VERSION_SDK_MIN)
         }
@@ -51,10 +61,21 @@ configure<ApplicationExtension> {
 
         versionCode = System.getProperty("versionCodeOverride")?.toInt() ?: NEWPIPE_VERSION_CODE
 
-        versionName = NEWPIPE_VERSION_NAME
+        versionName = System.getProperty("versionNameOverride") ?: NEWPIPE_VERSION_NAME
         System.getProperty("versionNameSuffix")?.let { versionNameSuffix = it }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasZunoReleaseSigning) {
+            create("zunoRelease") {
+                storeFile = file(zunoStorePath!!)
+                storePassword = zunoStorePassword
+                keyAlias = zunoKeyAlias
+                keyPassword = zunoKeyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -64,17 +85,20 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".debug"
-                resValue("string", "app_name", "NewPipe Debug")
+                resValue("string", "app_name", "ZunoTube Debug")
             } else {
                 applicationIdSuffix = ".debug.$normalizedWorkingBranch"
-                resValue("string", "app_name", "NewPipe $workingBranch")
+                resValue("string", "app_name", "ZunoTube $workingBranch")
             }
         }
 
         release {
+            if (hasZunoReleaseSigning) {
+                signingConfig = signingConfigs.getByName("zunoRelease")
+            }
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
-                resValue("string", "app_name", "NewPipe $suffix")
+                resValue("string", "app_name", "ZunoTube $suffix")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -92,10 +116,10 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".continuous"
-                resValue("string", "app_name", "NewPipe Continuous")
+                resValue("string", "app_name", "ZunoTube Continuous")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "NewPipe $workingBranch")
+                resValue("string", "app_name", "ZunoTube $workingBranch")
             }
         }
     }
