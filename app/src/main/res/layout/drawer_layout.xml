@@ -7,4 +7,7 @@
     android:layout_gravity="start"
     android:background="?android:attr/windowBackground"
     android:orientation="vertical"
-    app:headerLayout="@layout/drawer_header" />
+    app:headerLayout="@layout/drawer_header"
+    app:itemIconTint="@color/zuno_nav_item_tint"
+    app:itemTextColor="@color/zuno_nav_item_tint"
+    app:itemBackground="@drawable/zuno_drawer_item_background" />

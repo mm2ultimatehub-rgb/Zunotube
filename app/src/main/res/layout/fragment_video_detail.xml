@@ -162,16 +162,22 @@
                     android:id="@+id/detail_title_root_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/zuno_video_card_background"
+                    android:foreground="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     tools:ignore="RtlSymmetry">
 
                     <org.schabi.newpipe.views.NewPipeTextView
                         android:id="@+id/detail_video_title_view"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:textColor="@color/zuno_text"
                         android:layout_marginEnd="30dp"
                         android:ellipsize="end"
                         android:maxLines="1"
@@ -242,6 +248,8 @@
                         <LinearLayout
                             android:id="@+id/detail_uploader_root_layout"
                             android:layout_width="match_parent"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
                             android:layout_height="match_parent"
                             android:layout_toStartOf="@id/details_panel"
                             android:layout_toLeftOf="@id/details_panel"

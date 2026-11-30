@@ -178,6 +178,12 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setSupportActionBar(toolbarLayoutBinding.toolbar);
+        final ActionBar zunoActionBar = getSupportActionBar();
+        if (zunoActionBar != null) {
+            zunoActionBar.setDisplayShowHomeEnabled(true);
+            zunoActionBar.setLogo(R.drawable.ic_zunotube_foreground);
+            zunoActionBar.setDisplayUseLogoEnabled(true);
+        }
         try {
             setupDrawer();
         } catch (final Exception e) {
