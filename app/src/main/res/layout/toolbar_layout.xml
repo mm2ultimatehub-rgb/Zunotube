@@ -15,6 +15,10 @@
         android:gravity="center_vertical"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ToolbarTheme"
+        app:logo="@drawable/ic_zunotube_foreground"
+        app:logoDescription="@string/app_name"
+        app:titleTextColor="@color/zuno_text"
+        app:subtitleTextColor="@color/zuno_muted"
         app:contentInsetStartWithNavigation="12dp"
         app:contentInsetStart="12dp">
 
