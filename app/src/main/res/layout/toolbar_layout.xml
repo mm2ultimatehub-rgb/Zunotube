@@ -10,10 +10,13 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@color/zuno_background"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:minHeight="?attr/actionBarSize"
-        android:theme="@style/ToolbarTheme">
+        android:theme="@style/ToolbarTheme"
+        app:contentInsetStartWithNavigation="12dp"
+        app:contentInsetStart="12dp">
 
         <include
             android:id="@+id/toolbar_search_container"
