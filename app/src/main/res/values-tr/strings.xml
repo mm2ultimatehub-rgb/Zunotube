@@ -309,7 +309,7 @@
     <string name="settings_category_updates_title">Güncellemeler</string>
     <string name="file_deleted">Dosya silindi</string>
     <string name="app_update_notification_channel_name">Uygulama güncelleme bildirimi</string>
-    <string name="app_update_notification_channel_description">Yeni NewPipe sürümleri için bildirimler</string>
+    <string name="app_update_notification_channel_description">Yeni ZunoTube sürümleri için bildirimler</string>
     <string name="download_to_sdcard_error_title">Dış depolama kullanılamıyor</string>
     <string name="download_to_sdcard_error_message">Dış SD karta indirilemiyor. İndirme klasörü konumu sıfırlansın mı?</string>
     <string name="saved_tabs_invalid_json">Kayıtlı sekmeler okunamadı, bu nedenle öntanımlılar kullanılıyor</string>
@@ -543,7 +543,7 @@
     <string name="paid_content">Bu içerik yalnızca ödeme yapan kullanıcılara açıktır; ZunoTube üzerinden oynatılamaz veya indirilemez.</string>
     <string name="youtube_music_premium_content">Bu video yalnızca YouTube Music Premium üyelerine açıktır; ZunoTube üzerinden oynatılamaz veya indirilemez.</string>
     <string name="private_content">Bu içerik özeldir; ZunoTube üzerinden oynatılamaz veya indirilemez.</string>
-    <string name="soundcloud_go_plus_content">Bu SoundCloud Go+ parçasıdır, en azından sizin ülkenizde, bu nedenle NewPipe tarafından oynatılamaz ve indirilemez.</string>
+    <string name="soundcloud_go_plus_content">Bu SoundCloud Go+ parçasıdır, en azından sizin ülkenizde, bu nedenle ZunoTube tarafından oynatılamaz ve indirilemez.</string>
     <string name="georestricted_content">Bu içerik ülkenizde kullanılamaz.</string>
     <string name="restricted_video_no_stream">Bu video yaş kısıtlıdır. \nYouTube\'un yeni yaş kısıtlı videolar ilkesi gereği, ZunoTube bu tür videoların akışına erişemez ve bu nedenle oynatamaz.</string>
     <string name="featured">Öne çıkan</string>
