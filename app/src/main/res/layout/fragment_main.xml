@@ -30,8 +30,7 @@
         app:tabTextAppearance="@style/Zuno.MainTabText"
         app:tabTextColor="@color/zuno_muted"
         app:tabSelectedTextColor="@color/zuno_text"
-        app:tabInlineLabel="false"
-        app:tabMinWidth="60dp" />
+        app:tabInlineLabel="false" />
 
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/pager"
