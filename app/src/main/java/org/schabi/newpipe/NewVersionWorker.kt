@@ -131,7 +131,7 @@ class NewVersionWorker(
             val versionName = release.optString("tag_name").removePrefix("v")
             val releaseNotes = release.optString("body")
             val versionCode = Regex(
-                """(?im)^version code:\\s*(\\d+)\\s*$"""
+                """(?im)^version code:\s*(\d+)\s*$"""
             ).find(releaseNotes)?.groupValues?.get(1)?.toIntOrNull()
             val assets = release.optJSONArray("assets")
             var apkLocationUrl: String? = null
@@ -176,7 +176,7 @@ class NewVersionWorker(
     companion object {
         private val DEBUG = MainActivity.DEBUG
         private val TAG = NewVersionWorker::class.java.simpleName
-        private const val NEWPIPE_API_URL = "https://newpipe.net/api/data.json"
+        private const val ZUNOTUBE_RELEASES_API_URL = "https://api.github.com/repos/mm2ultimatehub-rgb/Zunotube/releases/latest"
         private const val IS_MANUAL = "isManual"
 
         /**
