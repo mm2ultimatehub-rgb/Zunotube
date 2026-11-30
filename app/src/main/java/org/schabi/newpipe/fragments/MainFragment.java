@@ -183,6 +183,10 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             }
             return true;
         }
+        if (item.getItemId() == R.id.action_settings) {
+            NavigationHelper.openSettings(activity);
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 
@@ -251,8 +255,14 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         // change the background and icon color of the tab layout:
         // service-colored at the top, app-background-colored at the bottom
-        tabLayout.setBackgroundColor(ThemeHelper.resolveColorFromAttr(requireContext(),
-                bottom ? android.R.attr.windowBackground : R.attr.colorPrimary));
+        if (bottom) {
+            tabLayout.setBackgroundResource(R.drawable.zuno_bottom_navigation_background);
+            tabLayout.setElevation(getResources().getDisplayMetrics().density * 8f);
+        } else {
+            tabLayout.setBackgroundColor(ThemeHelper.resolveColorFromAttr(requireContext(),
+                    R.attr.colorPrimary));
+            tabLayout.setElevation(0f);
+        }
 
         @ColorInt final int accentColor = ThemeHelper.resolveColorFromAttr(
                 requireContext(), android.R.attr.colorAccent);

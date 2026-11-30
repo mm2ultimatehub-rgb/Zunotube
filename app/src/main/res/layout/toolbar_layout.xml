@@ -12,13 +12,15 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/zuno_background"
         android:elevation="0dp"
+        android:gravity="center_vertical"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="@style/ToolbarTheme"
         app:logo="@drawable/ic_zunotube_foreground"
         app:logoDescription="@string/app_name"
         app:titleTextColor="@color/zuno_text"
         app:subtitleTextColor="@color/zuno_muted"
-        android:gravity="center_vertical"
-        android:minHeight="?attr/actionBarSize"
-        android:theme="@style/ToolbarTheme">
+        app:contentInsetStartWithNavigation="12dp"
+        app:contentInsetStart="12dp">
 
         <include
             android:id="@+id/toolbar_search_container"

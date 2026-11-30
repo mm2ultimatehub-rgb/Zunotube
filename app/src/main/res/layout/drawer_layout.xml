@@ -5,7 +5,7 @@
     android:layout_width="wrap_content"
     android:layout_height="match_parent"
     android:layout_gravity="start"
-    android:background="@color/zuno_background"
+    android:background="?android:attr/windowBackground"
     android:orientation="vertical"
     app:headerLayout="@layout/drawer_header"
     app:itemIconTint="@color/zuno_nav_item_tint"

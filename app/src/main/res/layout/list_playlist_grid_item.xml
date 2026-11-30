@@ -4,10 +4,13 @@
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_margin="5dp"
+    android:background="@drawable/zuno_video_card_background"
+    android:foreground="?attr/selectableItemBackground"
+    android:clipToOutline="true"
     android:clickable="true"
     android:focusable="true"
-    android:padding="@dimen/video_item_search_padding">
+    android:padding="9dp">
 
     <ImageView
         android:id="@+id/itemThumbnailView"
@@ -16,7 +19,9 @@
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
         android:layout_marginRight="@dimen/video_item_search_image_right_margin"
-        android:scaleType="fitStart"
+        android:background="@drawable/zuno_thumbnail_background"
+        android:clipToOutline="true"
+        android:scaleType="centerCrop"
         android:src="@drawable/placeholder_thumbnail_playlist"
         tools:ignore="RtlHardcoded" />
 
