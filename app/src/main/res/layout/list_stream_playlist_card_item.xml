@@ -7,7 +7,9 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/margin_normal"
     android:layout_marginBottom="@dimen/margin_small"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/zuno_video_card_background"
+    android:foreground="?attr/selectableItemBackground"
+    android:clipToOutline="true"
     android:clickable="true"
     android:focusable="true">
 

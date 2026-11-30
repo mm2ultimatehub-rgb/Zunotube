@@ -10,7 +10,12 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@color/zuno_background"
+        android:elevation="0dp"
+        app:logo="@drawable/ic_zunotube_foreground"
+        app:logoDescription="@string/app_name"
+        app:titleTextColor="@color/zuno_text"
+        app:subtitleTextColor="@color/zuno_muted"
         android:gravity="center_vertical"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ToolbarTheme">
