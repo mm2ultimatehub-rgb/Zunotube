@@ -27,6 +27,16 @@ val normalizedWorkingBranch = workingBranch
     .replaceFirst("^[^A-Za-z]+".toRegex(), "")
     .replace("[^0-9A-Za-z]+".toRegex(), "")
 
+val zunoStorePath = providers.environmentVariable("ZUNOTUBE_KEYSTORE_PATH").orNull
+val zunoStorePassword = providers.environmentVariable("ZUNOTUBE_KEYSTORE_PASSWORD").orNull
+val zunoKeyAlias = providers.environmentVariable("ZUNOTUBE_KEY_ALIAS").orNull
+val zunoKeyPassword = providers.environmentVariable("ZUNOTUBE_KEY_PASSWORD").orNull
+val hasZunoReleaseSigning = !zunoStorePath.isNullOrBlank()
+    && !zunoStorePassword.isNullOrBlank()
+    && !zunoKeyAlias.isNullOrBlank()
+    && !zunoKeyPassword.isNullOrBlank()
+    && file(zunoStorePath).isFile
+
 kotlin {
     jvmToolchain(21)
 }
@@ -57,6 +67,17 @@ configure<ApplicationExtension> {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasZunoReleaseSigning) {
+            create("zunoRelease") {
+                storeFile = file(zunoStorePath!!)
+                storePassword = zunoStorePassword
+                keyAlias = zunoKeyAlias
+                keyPassword = zunoKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isDebuggable = true
@@ -72,6 +93,9 @@ configure<ApplicationExtension> {
         }
 
         release {
+            if (hasZunoReleaseSigning) {
+                signingConfig = signingConfigs.getByName("zunoRelease")
+            }
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
                 resValue("string", "app_name", "ZunoTube $suffix")
