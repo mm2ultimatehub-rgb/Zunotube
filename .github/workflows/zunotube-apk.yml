@@ -1,26 +1,28 @@
-name: Build ZunoTube Android APK
+name: Build and publish signed ZunoTube APK
 
 on:
   push:
     branches:
       - zuno-customize
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch or tag to build
+        description: Branch or release tag to build
         required: true
         default: zuno-customize
 
 permissions:
   contents: write
 
+concurrency:
+  group: zunotube-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout ZunoTube
+      - name: Checkout ZunoTube source
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.inputs.ref || github.ref_name }}
@@ -32,106 +34,147 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Calculate release version
-        id: release_version
+      - name: Calculate automatic app version
+        id: version
         shell: bash
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
             if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-              echo "Use semantic version tags such as v0.1.1." >&2
+              echo "Release tags must use semantic versions such as v0.1.21." >&2
               exit 1
             fi
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
             PATCH="${BASH_REMATCH[3]}"
-            VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
-            echo "version_name=$VERSION" >> "$GITHUB_OUTPUT"
-            echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-            echo "Release version: $VERSION ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+            RELEASE_TAG="$GITHUB_REF_NAME"
           else
-            echo "version_name=" >> "$GITHUB_OUTPUT"
-            echo "version_code=" >> "$GITHUB_OUTPUT"
+            # Every workflow run gets a unique, increasing patch number.
+            MAJOR=0
+            MINOR=1
+            PATCH="$GITHUB_RUN_NUMBER"
+            VERSION="${MAJOR}.${MINOR}.${PATCH}"
+            RELEASE_TAG="v$VERSION"
           fi
 
-      - name: Prepare persistent release signing key
+          VERSION_CODE=$((1000 + MAJOR * 1000000 + MINOR * 1000 + PATCH))
+          echo "version_name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          {
+            echo "## ZunoTube release"
+            echo "- Version: **$VERSION**"
+            echo "- Android versionCode: **$VERSION_CODE**"
+            echo "- Release tag: **$RELEASE_TAG**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Load and validate persistent release key
         env:
           ZUNOTUBE_KEYSTORE_BASE64: ${{ secrets.ZUNOTUBE_KEYSTORE_BASE64 }}
+          ZUNOTUBE_KEYSTORE_PASSWORD: ${{ secrets.ZUNOTUBE_KEYSTORE_PASSWORD }}
+          ZUNOTUBE_KEY_ALIAS: ${{ secrets.ZUNOTUBE_KEY_ALIAS }}
+          ZUNOTUBE_KEY_PASSWORD: ${{ secrets.ZUNOTUBE_KEY_PASSWORD }}
+        shell: bash
         run: |
-          if [ -n "$ZUNOTUBE_KEYSTORE_BASE64" ]; then
-            echo "$ZUNOTUBE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/zunotube-release.jks"
-            echo "ZUNOTUBE_KEYSTORE_PATH=$RUNNER_TEMP/zunotube-release.jks" >> "$GITHUB_ENV"
-            echo "A persistent release keystore was found." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No persistent release keystore secret is configured." >> "$GITHUB_STEP_SUMMARY"
-            if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-              echo "A signed release cannot be published without the persistent ZunoTube key." >&2
+          set -euo pipefail
+          for name in ZUNOTUBE_KEYSTORE_BASE64 ZUNOTUBE_KEYSTORE_PASSWORD ZUNOTUBE_KEY_ALIAS ZUNOTUBE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "Required GitHub Actions secret is missing: $name" >&2
               exit 1
             fi
-          fi
+          done
 
-      - name: Build release APK
+          KEYSTORE="$RUNNER_TEMP/zunotube-release.jks"
+          printf '%s' "$ZUNOTUBE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$ZUNOTUBE_KEYSTORE_PASSWORD" -alias "$ZUNOTUBE_KEY_ALIAS" >/dev/null
+          echo "ZUNOTUBE_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "Persistent release keystore loaded and alias validated." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build signed Release APK
         env:
           ZUNOTUBE_KEYSTORE_PATH: ${{ runner.temp }}/zunotube-release.jks
           ZUNOTUBE_KEYSTORE_PASSWORD: ${{ secrets.ZUNOTUBE_KEYSTORE_PASSWORD }}
           ZUNOTUBE_KEY_ALIAS: ${{ secrets.ZUNOTUBE_KEY_ALIAS }}
           ZUNOTUBE_KEY_PASSWORD: ${{ secrets.ZUNOTUBE_KEY_PASSWORD }}
-          RELEASE_VERSION_NAME: ${{ steps.release_version.outputs.version_name }}
-          RELEASE_VERSION_CODE: ${{ steps.release_version.outputs.version_code }}
-        shell: bash
+          RELEASE_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
-          if [ -n "$RELEASE_VERSION_NAME" ]; then
-            ./gradlew :app:assembleRelease --stacktrace -DskipFormatKtlint \
-              "-DversionNameOverride=$RELEASE_VERSION_NAME" \
-              "-DversionCodeOverride=$RELEASE_VERSION_CODE"
-          else
-            ./gradlew :app:assembleRelease --stacktrace -DskipFormatKtlint
-          fi
+          ./gradlew :app:assembleRelease --stacktrace -DskipFormatKtlint \
+            "-DversionNameOverride=$RELEASE_VERSION_NAME" \
+            "-DversionCodeOverride=$RELEASE_VERSION_CODE"
 
-      - name: Name and verify APK
+      - name: Verify APK signature and package
         id: apk
+        env:
+          ZUNOTUBE_KEYSTORE_PATH: ${{ runner.temp }}/zunotube-release.jks
+          ZUNOTUBE_KEYSTORE_PASSWORD: ${{ secrets.ZUNOTUBE_KEYSTORE_PASSWORD }}
+          ZUNOTUBE_KEY_ALIAS: ${{ secrets.ZUNOTUBE_KEY_ALIAS }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
         shell: bash
         run: |
-          VERSION_NAME="$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)"
+          set -euo pipefail
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           if [ -z "$APK" ]; then
             echo "Release APK was not produced." >&2
             exit 1
           fi
-          APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)"
-          if [ -n "$APKSIGNER" ] && "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
-            OUT="ZunoTube_v${VERSION_NAME}.apk"
-            echo "APK signature: verified" >> "$GITHUB_STEP_SUMMARY"
-          else
-            if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-              echo "Refusing to publish an unsigned release APK." >&2
-              exit 1
-            fi
-            OUT="ZunoTube_v${VERSION_NAME}_unsigned.apk"
-            echo "APK signature: missing — this artifact is not directly installable." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          mv "$APK" "app/build/outputs/apk/release/$OUT"
-          echo "file=app/build/outputs/apk/release/$OUT" >> "$GITHUB_OUTPUT"
-          echo "file_name=$OUT" >> "$GITHUB_OUTPUT"
-          echo "Built: $OUT" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload ZunoTube APK artifact
+          APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "Android apksigner was not found." >&2
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/apk-signature.txt"
+
+          EXPECTED_CERT="$(LC_ALL=C keytool -list -v -keystore "$ZUNOTUBE_KEYSTORE_PATH" -storepass "$ZUNOTUBE_KEYSTORE_PASSWORD" -alias "$ZUNOTUBE_KEY_ALIAS" | awk '/SHA256:/{print $2; exit}' | tr -d ':')"
+          ACTUAL_CERT="$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signature.txt" | head -n 1 | tr -d ':')"
+          if [ -z "$EXPECTED_CERT" ] || [ -z "$ACTUAL_CERT" ] || [ "${EXPECTED_CERT,,}" != "${ACTUAL_CERT,,}" ]; then
+            echo "APK certificate does not match the configured ZunoTube release key." >&2
+            cat "$RUNNER_TEMP/apk-signature.txt" >&2
+            exit 1
+          fi
+
+          OUT="ZunoTube_v${VERSION_NAME}.apk"
+          mv "$APK" "app/build/outputs/apk/release/$OUT"
+          sha256sum "app/build/outputs/apk/release/$OUT" > "app/build/outputs/apk/release/$OUT.sha256"
+          echo "file=app/build/outputs/apk/release/$OUT" >> "$GITHUB_OUTPUT"
+          echo "sha_file=app/build/outputs/apk/release/$OUT.sha256" >> "$GITHUB_OUTPUT"
+          {
+            echo "- APK: **$OUT**"
+            echo "- Package: `com.mm2ultimatehub.zunotube`"
+            echo "- Version code: **$VERSION_CODE**"
+            echo "- APK signing: <badge>verified</badge>"
+            echo "- SHA-256: `$(sha256sum "app/build/outputs/apk/release/$OUT" | cut -d ' ' -f 1)`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: ZunoTube-Android-APK
-          path: ${{ steps.apk.outputs.file }}
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.sha_file }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
-      - name: Publish ZunoTube GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish automatic GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           APK_FILE: ${{ steps.apk.outputs.file }}
-          RELEASE_VERSION_CODE: ${{ steps.release_version.outputs.version_code }}
+          SHA_FILE: ${{ steps.apk.outputs.sha_file }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version_name }}
+          RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$APK_FILE" \
-            --title "ZunoTube ${GITHUB_REF_NAME#v}" \
-            --notes "Version Code: $RELEASE_VERSION_CODE
+          gh release create "$RELEASE_TAG" "$APK_FILE" "$SHA_FILE" \
+            --title "ZunoTube $RELEASE_VERSION" \
+            --latest \
+            --notes "ZunoTube Android release.
 
-          ZunoTube Android release. The APK is signed with the persistent ZunoTube release key."
+          Version: $RELEASE_VERSION
+          Version Code: $RELEASE_VERSION_CODE
+          Package: com.mm2ultimatehub.zunotube
+
+          Signed with the persistent ZunoTube release key. Updates are compatible with previous ZunoTube releases signed with this same key."
