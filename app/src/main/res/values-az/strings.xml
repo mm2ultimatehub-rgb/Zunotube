@@ -433,7 +433,7 @@
     <string name="notification_colorize_summary">Android\'in bildiriş rəngini miniatürdəki əsas rəngə uyğun fərdiləşdirməsini təmin et (qeyd edək ki, bu, bütün cihazlarda mövcud deyil)</string>
     <string name="view_on_github">GitHub-da Bax</string>
     <string name="donation_title">İanə et</string>
-    <string name="donation_encouragement">NewPipe, sizə ən yaxşı istifadəçi təcrübəsini göstərmək üçün boş vaxtını sərf edən könüllülər tərəfindən hazırlanmışdır. Tərtibatçıların bir fincan qəhvə ilə ləzzət alarkən NewPipe-ı daha da yaxşılaşdırmasına ianə etməklə kömək edin.</string>
+    <string name="donation_encouragement">ZunoTube sizə yaxşı istifadəçi təcrübəsi təqdim etmək üçün vaxt ayıran könüllülər tərəfindən hazırlanır. Layihənin inkişafına dəstək ola bilərsiniz.</string>
     <string name="most_liked">Ən çox bəyənildi</string>
     <string name="enqueued">Növbəyə salındı</string>
     <string name="preferred_open_action_settings_summary">Məzmunu açarkən standart hərəkət — %s</string>
@@ -587,7 +587,7 @@
     <string name="chapters">Bölmələr</string>
     <string name="no_app_to_open_intent">Cihazınızdakı heç bir tətbiq bunu aça bilməz</string>
     <string name="show_thumbnail_title">Miniatürü göstər</string>
-    <string name="soundcloud_go_plus_content">Bu, ən azı sizin ölkənizdə olan SoundCloud Go+ trekidir, ona görə də NewPipe tərəfindən yayımlamaq və ya endirmək mümkün deyil.</string>
+    <string name="soundcloud_go_plus_content">Bu, ən azı sizin ölkənizdə olan SoundCloud Go+ trekidir, ona görə də ZunoTube vasitəsilə yayımlamaq və ya endirmək mümkün deyil.</string>
     <string name="private_content">Bu məzmun şəxsidir, ona görə də ZunoTube vasitəsilə yayımlamaq və ya endirmək mümkün deyil.</string>
     <string name="metadata_support">Dəstək</string>
     <string name="metadata_privacy">Məxfilik</string>
