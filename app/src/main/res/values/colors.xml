@@ -5,10 +5,10 @@
     <color name="defaultIconTint">@color/black</color>
 
     <color name="ic_launcher_background">#101214</color>
-    <color name="zuno_red">#FF4B4B</color>
+    <color name="zuno_red">#E50914</color>
     <color name="zuno_red_soft">#FF4B4B</color>
     <color name="zuno_silver">#D8DCE2</color>
-    <color name="zuno_background">#100B0D</color>
+    <color name="zuno_background">#101214</color>
     <color name="zuno_text">#F2F3F5</color>
     <color name="zuno_muted">#9299A3</color>
     <color name="zuno_panel">#1B1E22</color>
@@ -33,9 +33,9 @@
     <color name="light_border_color">#33000000</color>
 
     <!-- Dark Theme -->
-    <color name="dark_background_color">#100B0D</color>
-    <color name="dark_dialog_background_color">#231216</color>
-    <color name="dark_settings_accent_color">#FF4B55</color>
+    <color name="dark_background_color">#101214</color>
+    <color name="dark_dialog_background_color">#1B1E22</color>
+    <color name="dark_settings_accent_color">#FF4B4B</color>
     <color name="dark_separator_color">#383A4046</color>
     <color name="dark_ripple_color">#26FFFFFF</color>
     <color name="dark_selected_color">#30E50914</color>
@@ -44,9 +44,9 @@
     <color name="dark_license_background_color">#424242</color>
     <color name="dark_license_text_color">#ffffff</color>
     <color name="dark_queue_background_color">#af000000</color>
-    <color name="dark_card_item_background_color">#231216</color>
+    <color name="dark_card_item_background_color">#1B1E22</color>
     <color name="dark_card_item_contrast_color">#252A30</color>
-    <color name="dark_border_color">#66382126</color>
+    <color name="dark_border_color">#4D89919C</color>
 
     <!-- Black Theme -->
     <color name="black_background_color">#000000</color>
