@@ -129,6 +129,7 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.util.image.ImageStrategy;
 
 import java.util.List;
 import java.util.Objects;
@@ -1396,6 +1397,12 @@ public final class Player implements PlaybackListener, Listener {
                     Optional.ofNullable(currentMetadata)
                             .flatMap(MediaItemTag::getMaybeAudioTrack).orElse(null);
             currentMetadata = tag;
+
+            // Local downloads do not have a StreamInfo object, so their artwork must be loaded
+            // from the persisted thumbnail URL directly for the lock-screen/media notification.
+            if (tag instanceof LocalMediaItemTag) {
+                loadCurrentThumbnail(ImageStrategy.dbUrlToImageList(tag.getThumbnailUrl()));
+            }
 
             if (!currentMetadata.getErrors().isEmpty()) {
                 // new errors might have been added even if previousInfo == tag.getMaybeStreamInfo()
