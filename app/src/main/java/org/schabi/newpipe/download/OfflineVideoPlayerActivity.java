@@ -21,6 +21,7 @@ import com.google.android.exoplayer2.ui.PlayerView;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.PlayerService;
+import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -35,6 +36,7 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     private static final String EXTRA_TITLE = "offline_video_title";
     private static final String EXTRA_MIME = "offline_video_mime";
     private static final String EXTRA_THUMBNAIL = "offline_video_thumbnail";
+    private static final String EXTRA_QUEUE = "offline_video_queue";
     private static final int MAX_ATTACH_ATTEMPTS = 150;
     private static final long ATTACH_RETRY_DELAY_MS = 100L;
 
@@ -81,6 +83,14 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
                 .putExtra(EXTRA_THUMBNAIL, thumbnailUrl);
     }
 
+    public static Intent createIntent(final Context context, final Uri uri,
+                                      final String title, final String mimeType,
+                                      @Nullable final String thumbnailUrl,
+                                      @NonNull final PlayQueue queue) {
+        return createIntent(context, uri, title, mimeType, thumbnailUrl)
+                .putExtra(EXTRA_QUEUE, queue);
+    }
+
     @Override
     protected void onCreate(@Nullable final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -113,8 +123,13 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
                     mimeType == null || mimeType.isBlank() ? "video/*" : mimeType,
                     false,
                     thumbnailUrl);
-            NavigationHelper.playOnBackgroundPlayer(
-                    this, new SinglePlayQueue(localItem), false);
+            final Object queueExtra = getIntent().getSerializableExtra(EXTRA_QUEUE);
+            PlayQueue queue = queueExtra instanceof PlayQueue ? (PlayQueue) queueExtra : null;
+            if (queue == null || queue.getItem() == null
+                    || !videoUri.equals(queue.getItem().getUrl())) {
+                queue = new SinglePlayQueue(localItem);
+            }
+            NavigationHelper.playOnBackgroundPlayer(this, queue, false);
         }
     }
 

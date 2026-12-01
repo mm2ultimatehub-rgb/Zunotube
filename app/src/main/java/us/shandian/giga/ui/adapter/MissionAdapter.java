@@ -64,8 +64,8 @@ import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.download.OfflineVideoPlayerActivity;
+import org.schabi.newpipe.player.playqueue.LocalFilesPlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
-import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.util.image.ImageStrategy;
 import org.schabi.newpipe.streams.io.StoredFileHelper;
@@ -439,12 +439,8 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
                 || !mimeIsAudio && (mission.kind == 'v' || videoExtension);
 
         if (audioFile) {
-            final String audioMimeType = mimeIsAudio ? mimeType : "audio/*";
-            final String artworkUrl = ImageStrategy.shouldLoadImages() ? mission.thumbnailUrl : null;
-            final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
-                    fileName, fileUri.toString(), audioMimeType, true, artworkUrl);
-            NavigationHelper.playOnBackgroundPlayer(
-                    mContext, new SinglePlayQueue(localItem), false);
+            final LocalFilesPlayQueue queue = createOfflineQueue(mission, true);
+            NavigationHelper.playOnBackgroundPlayer(mContext, queue, false);
             return;
         }
 
@@ -453,8 +449,9 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             final String thumbnailUrl = ImageStrategy.shouldLoadImages()
                     ? (mission.thumbnailUrl != null ? mission.thumbnailUrl
                     : getLegacyYouTubeThumbnailUrl(mission.source)) : null;
+            final LocalFilesPlayQueue queue = createOfflineQueue(mission, false);
             mContext.startActivity(OfflineVideoPlayerActivity.createIntent(
-                    mContext, fileUri, fileName, videoMimeType, thumbnailUrl));
+                    mContext, fileUri, fileName, videoMimeType, thumbnailUrl, queue));
             return;
         }
 
@@ -472,6 +469,68 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         chooserIntent.addFlags(FLAG_GRANT_PREFIX_URI_PERMISSION);
 
         ShareUtils.openIntentInApp(mContext, chooserIntent);
+    }
+
+    private LocalFilesPlayQueue createOfflineQueue(@NonNull final Mission selectedMission,
+                                                        final boolean audio) {
+        final List<PlayQueueItem> items = new ArrayList<>();
+        final String selectedUri = selectedMission.storage.getUri().toString();
+        int selectedIndex = -1;
+
+        for (int position = 0; position < mIterator.getOldListSize(); position++) {
+            final Mission candidate = mIterator.getItem(position).mission;
+            if (!(candidate instanceof FinishedMission) || candidate.storage == null
+                    || !candidate.storage.existsAsFile()) {
+                continue;
+            }
+
+            final String candidateName = candidate.storage.getName();
+            final String candidateMime = resolveMimeType(candidate);
+            final String lowerCandidateName = candidateName.toLowerCase(Locale.ROOT);
+            final boolean mimeIsAudio = candidateMime.startsWith("audio/");
+            final boolean mimeIsVideo = candidateMime.startsWith("video/");
+            final boolean candidateIsAudio = mimeIsAudio
+                    || !mimeIsVideo && (candidate.kind == 'a' || hasFileExtension(
+                    lowerCandidateName, ".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga",
+                    ".opus", ".wav", ".flac", ".amr", ".wma", ".aiff", ".aif", ".mka"));
+            final boolean candidateIsVideo = mimeIsVideo
+                    || !mimeIsAudio && (candidate.kind == 'v' || hasFileExtension(
+                    lowerCandidateName, ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi",
+                    ".3gp", ".3g2", ".ts", ".mpeg", ".mpg", ".m2ts", ".ogv", ".flv"));
+
+            if (audio ? !candidateIsAudio : !candidateIsVideo) {
+                continue;
+            }
+
+            final Uri candidateUri = candidate.storage.getUri();
+            final String queueMime = audio
+                    ? (mimeIsAudio ? candidateMime : "audio/*")
+                    : (mimeIsVideo ? candidateMime : "video/*");
+            final String thumbnail = ImageStrategy.shouldLoadImages()
+                    ? (candidate.thumbnailUrl != null ? candidate.thumbnailUrl
+                    : getLegacyYouTubeThumbnailUrl(candidate.source)) : null;
+
+            if (selectedUri.equals(candidateUri.toString())) {
+                selectedIndex = items.size();
+            }
+            items.add(PlayQueueItem.createLocalFile(candidateName, candidateUri.toString(),
+                    queueMime, audio, thumbnail));
+        }
+
+        // Keep the tapped item even if the adapter snapshot was refreshed during the click.
+        if (selectedIndex < 0) {
+            final String selectedMime = resolveMimeType(selectedMission);
+            final String queueMime = selectedMime.startsWith(audio ? "audio/" : "video/")
+                    ? selectedMime : (audio ? "audio/*" : "video/*");
+            final String thumbnail = ImageStrategy.shouldLoadImages()
+                    ? (selectedMission.thumbnailUrl != null ? selectedMission.thumbnailUrl
+                    : getLegacyYouTubeThumbnailUrl(selectedMission.source)) : null;
+            selectedIndex = items.size();
+            items.add(PlayQueueItem.createLocalFile(selectedMission.storage.getName(),
+                    selectedUri, queueMime, audio, thumbnail));
+        }
+
+        return new LocalFilesPlayQueue(items, selectedIndex);
     }
 
     private void shareFile(Mission mission) {

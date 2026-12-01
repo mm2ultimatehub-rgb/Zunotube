@@ -196,7 +196,18 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
     private void setupTabs() {
         tabsList.clear();
-        tabsList.addAll(tabsManager.getTabs());
+        for (final Tab tab : tabsManager.getTabs()) {
+            final Tab.Type type = Tab.typeFrom(tab.getTabId());
+            if (type != null && type != Tab.Type.DEFAULT_KIOSK
+                    && type != Tab.Type.KIOSK && type != Tab.Type.BLANK) {
+                tabsList.add(tab);
+            }
+        }
+        if (tabsList.isEmpty()) {
+            tabsList.add(Tab.Type.FEED.getTab());
+            tabsList.add(Tab.Type.SUBSCRIPTIONS.getTab());
+            tabsList.add(Tab.Type.BOOKMARKS.getTab());
+        }
 
         if (pagerAdapter == null || !pagerAdapter.sameTabs(tabsList)) {
             pagerAdapter = new SelectedTabsPagerAdapter(requireContext(),

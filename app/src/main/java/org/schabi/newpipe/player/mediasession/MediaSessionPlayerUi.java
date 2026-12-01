@@ -159,10 +159,17 @@ public class MediaSessionPlayerUi extends PlayerUi
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, player.getUploaderName());
 
         // set duration (-1 for livestreams or if unknown, see the METADATA_KEY_DURATION docs)
-        final long duration = player.getCurrentStreamInfo()
+        long duration = player.getCurrentStreamInfo()
                 .filter(info -> !StreamTypeUtil.isLiveStream(info.getStreamType()))
                 .map(info -> info.getDuration() * 1000L)
                 .orElse(-1L);
+        if (duration <= 0L && !player.exoPlayerIsNull()) {
+            // Downloaded local media has no StreamInfo; use the prepared file duration.
+            final long localDuration = player.getExoPlayer().getDuration();
+            if (localDuration > 0L) {
+                duration = localDuration;
+            }
+        }
         builder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, duration);
 
         // set album art, unless the user asked not to, or there is no thumbnail available
