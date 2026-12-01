@@ -177,7 +177,9 @@ jobs:
             --notes "ZunoTube Android release.
 
           Changes:
-          - Refined the ZunoTube graphite, metallic red and silver interface.
+          - Adapted the dark liquid-glass reference with graphite and soft aqua accents while keeping the metallic-red ZunoTube identity.
+          - Added rounded capsule-style main tabs and refined video cards, thumbnails, search surfaces and drawer selection.
+          - Updated playback progress and primary play control accents without replacing NewPipe playback or download services.
           - Improved update alerts with release notes and a direct signed APK action.
           - Added installed version and all releases access in Update Settings.
           - Added Turkish and Azerbaijani update translations.
