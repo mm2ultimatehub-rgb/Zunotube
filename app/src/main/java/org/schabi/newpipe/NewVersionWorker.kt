@@ -189,7 +189,8 @@ class NewVersionWorker(
                     val name = asset.optString("name")
                     val url = asset.optString("browser_download_url")
                     if (name.endsWith(".apk", ignoreCase = true) &&
-                        url.startsWith(APK_DOWNLOAD_PREFIX)) {
+                        url.startsWith(APK_DOWNLOAD_PREFIX)
+                    ) {
                         apkLocationUrl = url
                         break
                     }

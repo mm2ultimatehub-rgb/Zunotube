@@ -7,6 +7,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.ArraySet;
 
+import com.google.android.exoplayer2.source.MediaSource;
+
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
@@ -432,7 +434,7 @@ public class MediaSourceManager {
                 return (ManagedMediaSource) new LoadedMediaSource(
                         source, tag, stream, Long.MAX_VALUE);
             }).onErrorReturn(throwable ->
-                    FailedMediaSource.of(stream, new Exception(throwable)));
+                    FailedMediaSource.of(stream, new StreamInfoLoadException(throwable)));
         }
 
         return stream.getStream()
