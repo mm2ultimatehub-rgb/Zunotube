@@ -174,7 +174,7 @@ class NewVersionWorker(
             val versionName = release.optString("tag_name").removePrefix("v")
             val releaseNotes = release.optString("body")
             val versionCode = Regex(
-                """(?im)^version code:\\s*(\\d+)\\s*$"""
+                """(?im)^version code:\s*(\d+)\s*$"""
             ).find(releaseNotes)?.groupValues?.get(1)?.toIntOrNull()
 
             val releasePageUrl = release.optString("html_url")
