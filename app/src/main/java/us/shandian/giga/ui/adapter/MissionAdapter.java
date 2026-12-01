@@ -440,7 +440,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         if (audioFile) {
             final String audioMimeType = mimeIsAudio ? mimeType : "audio/*";
-            final String artworkUrl = ImageStrategy.shouldLoadImages() ? thumbnailUrl : null;
+            final String artworkUrl = ImageStrategy.shouldLoadImages() ? mission.thumbnailUrl : null;
             final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
                     fileName, fileUri.toString(), audioMimeType, true, artworkUrl);
             NavigationHelper.playOnBackgroundPlayer(
