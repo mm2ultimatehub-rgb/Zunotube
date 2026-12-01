@@ -450,8 +450,11 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         if (videoFile) {
             final String videoMimeType = mimeIsVideo ? mimeType : "video/*";
+            final String thumbnailUrl = ImageStrategy.shouldLoadImages()
+                    ? (mission.thumbnailUrl != null ? mission.thumbnailUrl
+                    : getLegacyYouTubeThumbnailUrl(mission.source)) : null;
             mContext.startActivity(OfflineVideoPlayerActivity.createIntent(
-                    mContext, fileUri, fileName, videoMimeType));
+                    mContext, fileUri, fileName, videoMimeType, thumbnailUrl));
             return;
         }
 
