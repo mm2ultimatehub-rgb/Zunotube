@@ -37,6 +37,8 @@ public class PlayQueueItem implements Serializable {
     private boolean localFile;
     @NonNull
     private String localMimeType = "application/octet-stream";
+    @Nullable
+    private String localThumbnailUrl;
 
     private long recoveryPosition;
     private Throwable error;
@@ -45,12 +47,26 @@ public class PlayQueueItem implements Serializable {
                                                 @NonNull final String uri,
                                                 @NonNull final String mimeType,
                                                 final boolean audio) {
+        return createLocalFile(title, uri, mimeType, audio, null);
+    }
+
+    public static PlayQueueItem createLocalFile(@NonNull final String title,
+                                                @NonNull final String uri,
+                                                @NonNull final String mimeType,
+                                                final boolean audio,
+                                                @Nullable final String thumbnailUrl) {
         final PlayQueueItem item = new PlayQueueItem(
                 title, uri, -1, -1, List.of(), "ZunoTube Offline", "",
                 audio ? StreamType.AUDIO_STREAM : StreamType.VIDEO_STREAM);
         item.localFile = true;
         item.localMimeType = mimeType;
+        item.localThumbnailUrl = thumbnailUrl;
         return item;
+    }
+
+    @Nullable
+    public String getLocalThumbnailUrl() {
+        return localThumbnailUrl;
     }
 
     public boolean isLocalFile() {

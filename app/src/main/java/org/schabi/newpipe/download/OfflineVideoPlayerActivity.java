@@ -5,15 +5,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
-import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.ui.PlayerView;
-import com.google.android.exoplayer2.upstream.DefaultDataSource;
 
 import org.schabi.newpipe.R;
 
@@ -22,6 +21,8 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     private static final String EXTRA_URI = "offline_video_uri";
     private static final String EXTRA_TITLE = "offline_video_title";
     private static final String EXTRA_MIME = "offline_video_mime";
+    private static final String STATE_POSITION = "offline_video_position";
+    private static final String STATE_PLAY_WHEN_READY = "offline_video_play_when_ready";
 
     private ExoPlayer player;
     private PlayerView playerView;
@@ -62,11 +63,22 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
             itemBuilder.setMimeType(mimeType);
         }
 
-        final ProgressiveMediaSource source = new ProgressiveMediaSource.Factory(
-                new DefaultDataSource.Factory(this)).createMediaSource(itemBuilder.build());
-        player.setMediaSource(source);
+        final long startPosition = savedInstanceState == null
+                ? 0L : savedInstanceState.getLong(STATE_POSITION, 0L);
+        final boolean playWhenReady = savedInstanceState == null
+                || savedInstanceState.getBoolean(STATE_PLAY_WHEN_READY, true);
+        player.setMediaItem(itemBuilder.build(), startPosition);
         player.prepare();
-        player.play();
+        player.setPlayWhenReady(playWhenReady);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull final Bundle outState) {
+        if (player != null) {
+            outState.putLong(STATE_POSITION, player.getCurrentPosition());
+            outState.putBoolean(STATE_PLAY_WHEN_READY, player.getPlayWhenReady());
+        }
+        super.onSaveInstanceState(outState);
     }
 
     @Override

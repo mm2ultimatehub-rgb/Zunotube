@@ -368,6 +368,16 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
     }
 
+    private static boolean hasFileExtension(final String fileName,
+                                            final String... extensions) {
+        for (final String extension : extensions) {
+            if (fileName.endsWith(extension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String getLegacyYouTubeThumbnailUrl(final String source) {
         if (source == null || source.isEmpty()) {
             return null;
@@ -380,7 +390,8 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
         final String normalizedHost = host.toLowerCase(Locale.ROOT);
         if (!normalizedHost.equals("youtu.be")
-                && !normalizedHost.endsWith("youtube.com")) {
+                && !normalizedHost.equals("youtube.com")
+                && !normalizedHost.endsWith(".youtube.com")) {
             return null;
         }
 
@@ -407,27 +418,40 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         if (checkInvalidFile(mission)) return;
 
         String mimeType = resolveMimeType(mission);
-        final String storageTag = mission.storage.getTag();
         final String fileName = mission.storage.getName();
         final Uri fileUri = mission.storage.getUri();
+        final String lowerName = fileName.toLowerCase(Locale.ROOT);
+        final boolean mimeIsAudio = mimeType.startsWith("audio/");
+        final boolean mimeIsVideo = mimeType.startsWith("video/");
+        final boolean audioExtension = hasFileExtension(lowerName,
+                ".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus",
+                ".wav", ".flac", ".amr", ".wma", ".aiff", ".aif", ".mka");
+        final boolean videoExtension = hasFileExtension(lowerName,
+                ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi",
+                ".3gp", ".3g2", ".ts", ".mpeg", ".mpg", ".m2ts",
+                ".ogv", ".flv");
 
-        if (DownloadManager.TAG_OFFLINE_AUDIO.equals(storageTag)
-                && mimeType.startsWith("audio/")) {
+        // Finished missions are restored from SQLite with a neutral storage tag. The selected
+        // stream kind and the actual media type are therefore more reliable than that tag.
+        final boolean audioFile = mimeIsAudio
+                || !mimeIsVideo && (mission.kind == 'a' || audioExtension);
+        final boolean videoFile = mimeIsVideo
+                || !mimeIsAudio && (mission.kind == 'v' || videoExtension);
+
+        if (audioFile) {
+            final String audioMimeType = mimeIsAudio ? mimeType : "audio/*";
+            final String artworkUrl = ImageStrategy.shouldLoadImages() ? thumbnailUrl : null;
             final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
-                    fileName, fileUri.toString(), mimeType, true);
+                    fileName, fileUri.toString(), audioMimeType, true, artworkUrl);
             NavigationHelper.playOnBackgroundPlayer(
                     mContext, new SinglePlayQueue(localItem), false);
             return;
         }
 
-        final String lowerName = fileName.toLowerCase(Locale.ROOT);
-        final boolean videoFile = mimeType.startsWith("video/")
-                || lowerName.endsWith(".mp4") || lowerName.endsWith(".m4v")
-                || lowerName.endsWith(".mkv") || lowerName.endsWith(".webm")
-                || lowerName.endsWith(".mov") || lowerName.endsWith(".avi");
-        if (DownloadManager.TAG_OFFLINE_VIDEO.equals(storageTag) && videoFile) {
+        if (videoFile) {
+            final String videoMimeType = mimeIsVideo ? mimeType : "video/*";
             mContext.startActivity(OfflineVideoPlayerActivity.createIntent(
-                    mContext, fileUri, fileName, mimeType));
+                    mContext, fileUri, fileName, videoMimeType));
             return;
         }
 

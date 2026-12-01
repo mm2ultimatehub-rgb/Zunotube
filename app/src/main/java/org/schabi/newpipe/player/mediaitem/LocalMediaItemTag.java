@@ -16,24 +16,36 @@ public final class LocalMediaItemTag implements MediaItemTag {
     private final String mimeType;
     private final StreamType streamType;
     @Nullable
+    private final String thumbnailUrl;
+    @Nullable
     private final Object extra;
 
     public LocalMediaItemTag(@NonNull final String title,
                              @NonNull final String streamUrl,
                              @NonNull final String mimeType,
                              @NonNull final StreamType streamType) {
-        this(title, streamUrl, mimeType, streamType, null);
+        this(title, streamUrl, mimeType, streamType, null, null);
+    }
+
+    public LocalMediaItemTag(@NonNull final String title,
+                             @NonNull final String streamUrl,
+                             @NonNull final String mimeType,
+                             @NonNull final StreamType streamType,
+                             @Nullable final String thumbnailUrl) {
+        this(title, streamUrl, mimeType, streamType, thumbnailUrl, null);
     }
 
     private LocalMediaItemTag(@NonNull final String title,
                               @NonNull final String streamUrl,
                               @NonNull final String mimeType,
                               @NonNull final StreamType streamType,
+                              @Nullable final String thumbnailUrl,
                               @Nullable final Object extra) {
         this.title = title;
         this.streamUrl = streamUrl;
         this.mimeType = mimeType;
         this.streamType = streamType;
+        this.thumbnailUrl = thumbnailUrl;
         this.extra = extra;
     }
 
@@ -70,7 +82,7 @@ public final class LocalMediaItemTag implements MediaItemTag {
     @Override
     @Nullable
     public String getThumbnailUrl() {
-        return null;
+        return thumbnailUrl;
     }
 
     @Override
@@ -94,6 +106,7 @@ public final class LocalMediaItemTag implements MediaItemTag {
 
     @Override
     public <T> MediaItemTag withExtras(@NonNull final T value) {
-        return new LocalMediaItemTag(title, streamUrl, mimeType, streamType, value);
+        return new LocalMediaItemTag(title, streamUrl, mimeType, streamType,
+                thumbnailUrl, value);
     }
 }

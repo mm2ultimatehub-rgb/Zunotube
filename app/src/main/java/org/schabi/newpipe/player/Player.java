@@ -2057,7 +2057,8 @@ public final class Player implements PlaybackListener, Listener {
             return null;
         }
         final LocalMediaItemTag tag = new LocalMediaItemTag(
-                item.getTitle(), item.getUrl(), item.getLocalMimeType(), item.getStreamType());
+                item.getTitle(), item.getUrl(), item.getLocalMimeType(), item.getStreamType(),
+                item.getLocalThumbnailUrl());
         final MediaItem localMediaItem = new MediaItem.Builder()
                 .setUri(Uri.parse(item.getUrl()))
                 .setMimeType(item.getLocalMimeType())
