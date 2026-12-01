@@ -1,6 +1,7 @@
 package us.shandian.giga.service;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Handler;
 import android.util.Log;
 
@@ -38,7 +39,10 @@ public class DownloadManager {
 
     public static final String TAG_AUDIO = "audio";
     public static final String TAG_VIDEO = "video";
+    public static final String TAG_OFFLINE_AUDIO = "zuno_offline_audio";
+    public static final String TAG_OFFLINE_VIDEO = "zuno_offline_video";
     private static final String DOWNLOADS_METADATA_FOLDER = "pending_downloads";
+    private static final String OFFLINE_LIBRARY_FOLDER = "offline-library";
 
     private final FinishedMissionStore mFinishedMissionStore;
 
@@ -57,6 +61,8 @@ public class DownloadManager {
 
     StoredDirectoryHelper mMainStorageAudio;
     StoredDirectoryHelper mMainStorageVideo;
+    private final StoredDirectoryHelper mOfflineStorageAudio;
+    private final StoredDirectoryHelper mOfflineStorageVideo;
 
     /**
      * Create a new instance
@@ -73,10 +79,34 @@ public class DownloadManager {
         mHandler = handler;
         mMainStorageAudio = storageAudio;
         mMainStorageVideo = storageVideo;
+        mOfflineStorageAudio = createOfflineStorage(context, "audio", TAG_OFFLINE_AUDIO);
+        mOfflineStorageVideo = createOfflineStorage(context, "video", TAG_OFFLINE_VIDEO);
         mMissionsFinished = loadFinishedMissions();
         mPendingMissionsDir = getPendingDir(context);
 
         loadPendingMissions(context);
+    }
+
+    private static StoredDirectoryHelper createOfflineStorage(@NonNull final Context context,
+                                                               @NonNull final String folder,
+                                                               @NonNull final String tag) {
+        final File directory = new File(new File(context.getFilesDir(), OFFLINE_LIBRARY_FOLDER),
+                folder);
+        try {
+            return new StoredDirectoryHelper(context, Uri.fromFile(directory), tag);
+        } catch (final IOException e) {
+            throw new IllegalStateException("Cannot initialize ZunoTube offline storage", e);
+        }
+    }
+
+    @Nullable
+    public StoredDirectoryHelper getOfflineStorageAudio() {
+        return mOfflineStorageAudio;
+    }
+
+    @Nullable
+    public StoredDirectoryHelper getOfflineStorageVideo() {
+        return mOfflineStorageVideo;
     }
 
     private static File getPendingDir(@NonNull Context context) {
@@ -584,8 +614,10 @@ public class DownloadManager {
     private StoredDirectoryHelper getMainStorage(@NonNull String tag) {
         if (tag.equals(TAG_AUDIO)) return mMainStorageAudio;
         if (tag.equals(TAG_VIDEO)) return mMainStorageVideo;
+        if (tag.equals(TAG_OFFLINE_AUDIO)) return mOfflineStorageAudio;
+        if (tag.equals(TAG_OFFLINE_VIDEO)) return mOfflineStorageVideo;
 
-        Log.w(TAG, "Unknown download category, not [audio video]: " + tag);
+        Log.w(TAG, "Unknown download category: " + tag);
 
         return null;// this never should happen
     }

@@ -55,6 +55,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -69,6 +70,7 @@ import androidx.preference.PreferenceManager;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.Player.PositionInfo;
@@ -102,6 +104,7 @@ import org.schabi.newpipe.player.helper.CustomRenderersFactory;
 import org.schabi.newpipe.player.helper.LoadController;
 import org.schabi.newpipe.player.helper.PlayerDataSource;
 import org.schabi.newpipe.player.helper.PlayerHelper;
+import org.schabi.newpipe.player.mediaitem.LocalMediaItemTag;
 import org.schabi.newpipe.player.mediaitem.MediaItemTag;
 import org.schabi.newpipe.player.mediasession.MediaSessionPlayerUi;
 import org.schabi.newpipe.player.notification.NotificationPlayerUi;
@@ -210,6 +213,8 @@ public final class Player implements PlaybackListener, Listener {
 
     private ExoPlayer simpleExoPlayer;
     private AudioReactor audioReactor;
+    @NonNull
+    private final PlayerDataSource dataSource;
 
     @NonNull
     private final DefaultTrackSelector trackSelector;
@@ -296,7 +301,7 @@ public final class Player implements PlaybackListener, Listener {
         setupBroadcastReceiver();
 
         trackSelector = new DefaultTrackSelector(context, PlayerHelper.getQualitySelector());
-        final PlayerDataSource dataSource = new PlayerDataSource(context,
+        dataSource = new PlayerDataSource(context,
                 new DefaultBandwidthMeter.Builder(context).build());
         loadController = new LoadController();
 
@@ -2043,6 +2048,23 @@ public final class Player implements PlaybackListener, Listener {
         // renderer is fully disabled (see useVideoAndSubtitles method), except for HLS streams
         // (see https://github.com/google/ExoPlayer/issues/9282).
         return videoResolver.resolve(info);
+    }
+
+    @Override
+    @Nullable
+    public MediaSource sourceOfLocalFile(@NonNull final PlayQueueItem item) {
+        if (!item.isLocalFile()) {
+            return null;
+        }
+        final LocalMediaItemTag tag = new LocalMediaItemTag(
+                item.getTitle(), item.getUrl(), item.getLocalMimeType(), item.getStreamType());
+        final MediaItem localMediaItem = new MediaItem.Builder()
+                .setUri(Uri.parse(item.getUrl()))
+                .setMimeType(item.getLocalMimeType())
+                .setTag(tag)
+                .build();
+        return dataSource.getLocalProgressiveMediaSourceFactory()
+                .createMediaSource(localMediaItem);
     }
 
     public void disablePreloadingOfCurrentTrack() {

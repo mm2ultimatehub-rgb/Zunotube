@@ -835,4 +835,11 @@
     <string name="channel_tab_podcasts">Podcastler</string>
     <string name="channel_tab_courses">Dersler</string>
     <string name="kao_dialog_warning">Google; Brezilya, Endonezya, Singapur ve Tayland\'da ZunoTube gibi bağımsız dağıtılan uygulamaların kurulumunu zorlaştıran yeni Android geliştirici doğrulama koşulunu uygulamaya başladı; küresel çapta yaygınlaştırma ise 2027\'de planlanıyor.\n\nKoşullar değişmezse ZunoTube\'un sertifikalı Android cihazlara kurulumu yakın gelecekte zorlaşabilir.</string>
+    <string name="download_destination_title">İndirme yeri</string>
+    <string name="download_to_phone">Telefon klasörü</string>
+    <string name="download_to_app">ZunoTube</string>
+    <string name="download_to_app_summary">ZunoTube daxilində oflayn oynatmaq üçün saxlanılır. Tətbiq silinərsə, bu fayllar da silinir.</string>
+    <string name="offline_library_label">ZunoTube Oflayn</string>
+    <string name="offline_player_title">Oflayn video</string>
+    <string name="offline_playing_audio">Oflayn səs oynadılır</string>
 </resources>

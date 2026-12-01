@@ -549,6 +549,16 @@ public class DownloadManagerService extends Service {
             return mManager.mMainStorageAudio;
         }
 
+        @Nullable
+        public StoredDirectoryHelper getOfflineStorageAudio() {
+            return mManager.getOfflineStorageAudio();
+        }
+
+        @Nullable
+        public StoredDirectoryHelper getOfflineStorageVideo() {
+            return mManager.getOfflineStorageVideo();
+        }
+
         public boolean askForSavePath() {
             return DownloadManagerService.this.mPrefs.getBoolean(
                     DownloadManagerService.this.getString(R.string.downloads_storage_ask),

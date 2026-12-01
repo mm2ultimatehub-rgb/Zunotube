@@ -183,6 +183,9 @@ jobs:
           - Improved update alerts with release notes and a direct signed APK action.
           - Added installed version and all releases access in Update Settings.
           - Added Turkish and Azerbaijani update translations.
+          - Added a download destination choice: phone folder or private ZunoTube offline library.
+          - Open private offline audio in the background player and offline video in the in-app player.
+          - Kept the existing download engine and recovery handling.
 
           Version: $RELEASE_VERSION
           Version Code: $RELEASE_VERSION_CODE

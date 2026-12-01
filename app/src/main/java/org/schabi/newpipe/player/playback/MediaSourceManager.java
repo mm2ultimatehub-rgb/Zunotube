@@ -420,6 +420,21 @@ public class MediaSourceManager {
     }
 
     private Single<ManagedMediaSource> getLoadedMediaSource(@NonNull final PlayQueueItem stream) {
+        if (stream.isLocalFile()) {
+            return Single.fromCallable(() -> {
+                final MediaSource source = playbackListener.sourceOfLocalFile(stream);
+                if (source == null) {
+                    throw new IllegalStateException("Local media source could not be created");
+                }
+                final MediaItemTag tag = MediaItemTag.from(source.getMediaItem())
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Local media metadata is missing"));
+                return (ManagedMediaSource) new LoadedMediaSource(
+                        source, tag, stream, Long.MAX_VALUE);
+            }).onErrorReturn(throwable ->
+                    FailedMediaSource.of(stream, new Exception(throwable)));
+        }
+
         return stream.getStream()
                 .map(streamInfo -> Optional
                         .ofNullable(playbackListener.sourceOf(stream, streamInfo))

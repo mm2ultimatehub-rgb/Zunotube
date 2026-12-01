@@ -69,6 +69,11 @@ public interface PlaybackListener {
     @Nullable
     MediaSource sourceOf(PlayQueueItem item, StreamInfo info);
 
+    @Nullable
+    default MediaSource sourceOfLocalFile(@NonNull final PlayQueueItem item) {
+        return null;
+    }
+
     /**
      * Called when the play queue can no longer be played or used.
      * Currently, this means the play queue is empty and complete.

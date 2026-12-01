@@ -93,6 +93,12 @@
             android:label="@string/settings" />
 
         <activity
+            android:name=".download.OfflineVideoPlayerActivity"
+            android:exported="false"
+            android:label="@string/offline_player_title"
+            android:theme="@style/DarkTheme" />
+
+        <activity
             android:name=".about.AboutActivity"
             android:exported="false"
             android:label="@string/title_activity_about" />

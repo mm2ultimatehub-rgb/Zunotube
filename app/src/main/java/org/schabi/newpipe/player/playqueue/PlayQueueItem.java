@@ -34,9 +34,33 @@ public class PlayQueueItem implements Serializable {
     private final StreamType streamType;
 
     private boolean isAutoQueued;
+    private boolean localFile;
+    @NonNull
+    private String localMimeType = "application/octet-stream";
 
     private long recoveryPosition;
     private Throwable error;
+
+    public static PlayQueueItem createLocalFile(@NonNull final String title,
+                                                @NonNull final String uri,
+                                                @NonNull final String mimeType,
+                                                final boolean audio) {
+        final PlayQueueItem item = new PlayQueueItem(
+                title, uri, -1, 0, List.of(), "ZunoTube Offline", "",
+                audio ? StreamType.AUDIO_STREAM : StreamType.VIDEO_STREAM);
+        item.localFile = true;
+        item.localMimeType = mimeType;
+        return item;
+    }
+
+    public boolean isLocalFile() {
+        return localFile;
+    }
+
+    @NonNull
+    public String getLocalMimeType() {
+        return localMimeType;
+    }
 
     public PlayQueueItem(@NonNull final StreamInfo info) {
         this(info.getName(), info.getUrl(), info.getServiceId(), info.getDuration(),
@@ -139,6 +163,10 @@ public class PlayQueueItem implements Serializable {
 
     @NonNull
     public Single<StreamInfo> getStream() {
+        if (localFile) {
+            throw new IllegalStateException(
+                    "Local media must not be resolved by the network extractor");
+        }
         return ExtractorHelper.getStreamInfo(this.serviceId, this.url, false)
                 .subscribeOn(Schedulers.io())
                 .doOnError(throwable -> error = throwable);

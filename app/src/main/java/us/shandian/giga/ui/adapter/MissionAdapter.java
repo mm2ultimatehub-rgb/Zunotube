@@ -63,6 +63,13 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.NewPipe;
+import org.schabi.newpipe.download.OfflineVideoPlayerActivity;
+import org.schabi.newpipe.player.Player;
+import org.schabi.newpipe.player.PlayerIntentType;
+import org.schabi.newpipe.player.PlayerService;
+import org.schabi.newpipe.player.PlayerType;
+import org.schabi.newpipe.player.playqueue.PlayQueueItem;
+import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.streams.io.StoredFileHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -221,9 +228,15 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             h.progress.setProgress(1.0f);
             h.size.setText(Utility.formatBytes(item.mission.length));
 
-            DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault());
-            Date date = new Date(item.mission.timestamp);
-            h.date.setText(dateFormat.format(date));
+            if (DownloadManager.TAG_OFFLINE_AUDIO.equals(item.mission.storage.getTag())
+                    || DownloadManager.TAG_OFFLINE_VIDEO.equals(item.mission.storage.getTag())) {
+                h.date.setText(R.string.offline_library_label);
+            } else {
+                DateFormat dateFormat = DateFormat.getDateInstance(
+                        DateFormat.MEDIUM, Locale.getDefault());
+                Date date = new Date(item.mission.timestamp);
+                h.date.setText(dateFormat.format(date));
+            }
         }
     }
 
@@ -347,6 +360,33 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         if (checkInvalidFile(mission)) return;
 
         String mimeType = resolveMimeType(mission);
+        final String storageTag = mission.storage.getTag();
+        final String fileName = mission.storage.getName();
+        final Uri fileUri = mission.storage.getUri();
+
+        if (DownloadManager.TAG_OFFLINE_AUDIO.equals(storageTag)
+                && mimeType.startsWith("audio/")) {
+            final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
+                    fileName, fileUri.toString(), mimeType, true);
+            final Intent playbackIntent = NavigationHelper.getPlayerIntent(
+                    mContext, PlayerService.class, new SinglePlayQueue(localItem),
+                    PlayerIntentType.AllOthers)
+                    .putExtra(Player.PLAYER_TYPE, PlayerType.AUDIO);
+            ContextCompat.startForegroundService(mContext, playbackIntent);
+            Toast.makeText(mContext, R.string.offline_playing_audio, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final String lowerName = fileName.toLowerCase(Locale.ROOT);
+        final boolean videoFile = mimeType.startsWith("video/")
+                || lowerName.endsWith(".mp4") || lowerName.endsWith(".m4v")
+                || lowerName.endsWith(".mkv") || lowerName.endsWith(".webm")
+                || lowerName.endsWith(".mov") || lowerName.endsWith(".avi");
+        if (DownloadManager.TAG_OFFLINE_VIDEO.equals(storageTag) && videoFile) {
+            mContext.startActivity(OfflineVideoPlayerActivity.createIntent(
+                    mContext, fileUri, fileName, mimeType));
+            return;
+        }
 
         if (BuildConfig.DEBUG)
             Log.v(TAG, "Mime: " + mimeType + " package: " + BuildConfig.APPLICATION_ID + ".provider");

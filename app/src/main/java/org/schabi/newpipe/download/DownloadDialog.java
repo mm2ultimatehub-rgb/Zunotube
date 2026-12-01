@@ -112,6 +112,8 @@ public class DownloadDialog extends DialogFragment
 
     private StoredDirectoryHelper mainStorageAudio = null;
     private StoredDirectoryHelper mainStorageVideo = null;
+    private StoredDirectoryHelper offlineStorageAudio = null;
+    private StoredDirectoryHelper offlineStorageVideo = null;
     private DownloadManager downloadManager = null;
     private MenuItem okButton = null;
     private Context context = null;
@@ -229,6 +231,8 @@ public class DownloadDialog extends DialogFragment
 
                 mainStorageAudio = mgr.getMainStorageAudio();
                 mainStorageVideo = mgr.getMainStorageVideo();
+                offlineStorageAudio = mgr.getOfflineStorageAudio();
+                offlineStorageVideo = mgr.getOfflineStorageVideo();
                 downloadManager = mgr.getDownloadManager();
                 askForSavePath = mgr.askForSavePath();
 
@@ -658,6 +662,16 @@ public class DownloadDialog extends DialogFragment
                 ? View.VISIBLE : View.GONE);
 
         prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        final boolean saveToAppLibrary =
+                prefs.getBoolean("zuno_download_to_app_library", false);
+        dialogBinding.downloadToApp.setChecked(saveToAppLibrary);
+        dialogBinding.downloadToPhone.setChecked(!saveToAppLibrary);
+        dialogBinding.downloadDestinationGroup.setOnCheckedChangeListener((group, checkedId) ->
+                prefs.edit()
+                        .putBoolean("zuno_download_to_app_library",
+                                checkedId == R.id.download_to_app)
+                        .apply());
+
         final String defaultMedia = prefs.getString(getString(R.string.last_used_download_type),
                 getString(R.string.last_download_type_video_key));
 
@@ -754,6 +768,9 @@ public class DownloadDialog extends DialogFragment
         final MediaFormat format;
         final String selectedMediaType;
         final long size;
+        final boolean saveToAppLibrary =
+                dialogBinding.downloadDestinationGroup.getCheckedRadioButtonId()
+                        == R.id.download_to_app;
 
         // first, build the filename and get the output folder (if possible)
         // later, run a very very very large file checking logic
@@ -763,7 +780,7 @@ public class DownloadDialog extends DialogFragment
         final int checkedRadioButtonId = dialogBinding.videoAudioGroup.getCheckedRadioButtonId();
         if (checkedRadioButtonId == R.id.audio_button) {
             selectedMediaType = getString(R.string.last_download_type_audio_key);
-            mainStorage = mainStorageAudio;
+            mainStorage = saveToAppLibrary ? offlineStorageAudio : mainStorageAudio;
             format = audioStreamsAdapter.getItem(selectedAudioIndex).getFormat();
             size = getWrappedAudioStreams().getSizeInBytes(selectedAudioIndex);
             if (format == MediaFormat.WEBMA_OPUS) {
@@ -775,7 +792,7 @@ public class DownloadDialog extends DialogFragment
             }
         } else if (checkedRadioButtonId == R.id.video_button) {
             selectedMediaType = getString(R.string.last_download_type_video_key);
-            mainStorage = mainStorageVideo;
+            mainStorage = saveToAppLibrary ? offlineStorageVideo : mainStorageVideo;
             format = videoStreamsAdapter.getItem(selectedVideoIndex).getFormat();
             size = wrappedVideoStreams.getSizeInBytes(selectedVideoIndex);
             if (format != null) {
@@ -784,7 +801,8 @@ public class DownloadDialog extends DialogFragment
             }
         } else if (checkedRadioButtonId == R.id.subtitle_button) {
             selectedMediaType = getString(R.string.last_download_type_subtitle_key);
-            mainStorage = mainStorageVideo; // subtitle & video files go together
+            mainStorage = saveToAppLibrary ? offlineStorageVideo : mainStorageVideo;
+            // subtitle & video files go together
             format = subtitleStreamsAdapter.getItem(selectedSubtitleIndex).getFormat();
             size = wrappedSubtitleStreams.getSizeInBytes(selectedSubtitleIndex);
             if (format != null) {
@@ -800,7 +818,14 @@ public class DownloadDialog extends DialogFragment
             throw new RuntimeException("No stream selected");
         }
 
-        if (!askForSavePath && (mainStorage == null
+        if (saveToAppLibrary) {
+            if (mainStorage == null || !mainStorage.mkdirs()) {
+                showFailedDialog(R.string.error_path_creation);
+                return;
+            }
+        }
+
+        if (!saveToAppLibrary && !askForSavePath && (mainStorage == null
                 || mainStorage.isDirect() == NewPipeSettings.useStorageAccessFramework(context)
                 || mainStorage.isInvalidSafStorage())) {
             // Pick new download folder if one of:
@@ -820,7 +845,7 @@ public class DownloadDialog extends DialogFragment
             return;
         }
 
-        if (askForSavePath) {
+        if (!saveToAppLibrary && askForSavePath) {
             final Uri initialPath;
             if (NewPipeSettings.useStorageAccessFramework(context)) {
                 initialPath = null;

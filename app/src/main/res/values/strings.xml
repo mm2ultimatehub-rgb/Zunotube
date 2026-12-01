@@ -912,4 +912,11 @@
     <string name="api23_requirement_dialog_title">ZunoTube is dropping support for Android 5</string>
     <string name="api23_requirement_dialog_message">ZunoTube depends on upstream libraries that no longer support Android 5.0 and 5.1. Future releases will therefore require Android 6 or higher.</string>
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
+    <string name="download_destination_title">Save downloaded file to</string>
+    <string name="download_to_phone">Phone folder</string>
+    <string name="download_to_app">ZunoTube</string>
+    <string name="download_to_app_summary">Saved inside ZunoTube for offline playback. Removing the app also removes these files.</string>
+    <string name="offline_library_label">ZunoTube Offline</string>
+    <string name="offline_player_title">Offline video</string>
+    <string name="offline_playing_audio">Playing offline audio</string>
 </resources>

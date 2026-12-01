@@ -29,11 +29,57 @@
         android:inputType="text"
         android:maxLines="1" />
 
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/download_destination_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/file_name"
+        android:layout_marginLeft="24dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginRight="24dp"
+        android:text="@string/download_destination_title"
+        android:textStyle="bold" />
+
+    <RadioGroup
+        android:id="@+id/download_destination_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/download_destination_label"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/download_to_phone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/download_to_phone" />
+
+        <RadioButton
+            android:id="@+id/download_to_app"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/download_to_app" />
+    </RadioGroup>
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/download_destination_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/download_destination_group"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_marginBottom="4dp"
+        android:text="@string/download_to_app_summary"
+        android:textSize="11sp" />
+
     <RadioGroup
         android:id="@+id/video_audio_group"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/file_name"
+        android:layout_below="@+id/download_destination_hint"
         android:layout_marginLeft="20dp"
         android:layout_marginBottom="6dp"
         android:gravity="left"

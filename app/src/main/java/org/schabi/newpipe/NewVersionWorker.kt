@@ -92,11 +92,11 @@ class NewVersionWorker(
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .filterNot {
-                it.startsWith("Version:", ignoreCase = true)
-                    || it.startsWith("Version Code:", ignoreCase = true)
-                    || it.startsWith("Package:", ignoreCase = true)
-                    || it.startsWith("Signed with", ignoreCase = true)
-                    || it.equals("ZunoTube Android release.", ignoreCase = true)
+                it.startsWith("Version:", ignoreCase = true) ||
+                    it.startsWith("Version Code:", ignoreCase = true) ||
+                    it.startsWith("Package:", ignoreCase = true) ||
+                    it.startsWith("Signed with", ignoreCase = true) ||
+                    it.equals("ZunoTube Android release.", ignoreCase = true)
             }
             .take(6)
             .joinToString("\n")
@@ -188,8 +188,8 @@ class NewVersionWorker(
                     val asset = assets.optJSONObject(index) ?: continue
                     val name = asset.optString("name")
                     val url = asset.optString("browser_download_url")
-                    if (name.endsWith(".apk", ignoreCase = true)
-                        && url.startsWith(APK_DOWNLOAD_PREFIX)) {
+                    if (name.endsWith(".apk", ignoreCase = true) &&
+                        url.startsWith(APK_DOWNLOAD_PREFIX)) {
                         apkLocationUrl = url
                         break
                     }
