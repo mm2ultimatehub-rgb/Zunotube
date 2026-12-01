@@ -176,6 +176,12 @@ jobs:
             --latest \
             --notes "ZunoTube Android release.
 
+          Changes:
+          - Refined the ZunoTube graphite, metallic red and silver interface.
+          - Improved update alerts with release notes and a direct signed APK action.
+          - Added installed version and all releases access in Update Settings.
+          - Added Turkish and Azerbaijani update translations.
+
           Version: $RELEASE_VERSION
           Version Code: $RELEASE_VERSION_CODE
           Package: com.mm2ultimatehub.zunotube
