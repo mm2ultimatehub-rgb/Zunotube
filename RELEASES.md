@@ -2,7 +2,7 @@
 
 ## Automatic versions
 
-Every successful build from the `zuno-customize` branch receives a unique patch release based on the GitHub Actions workflow run number:
+Every successful build from the `dev` or `zuno-customize` branch receives a unique patch release based on the GitHub Actions workflow run number:
 
 - Version name: `0.1.<run number>`
 - Android version code: `2000 + run number`

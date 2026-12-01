@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- YouTube -->
-    <color name="light_youtube_primary_color">#21171B</color>
-    <color name="light_youtube_accent_color">#D51B26</color>
+    <color name="light_youtube_primary_color">#1B1E22</color>
+    <color name="light_youtube_accent_color">#C8101A</color>
 
-    <color name="dark_youtube_primary_color">#100B0D</color>
-    <color name="dark_youtube_accent_color">#FF4B55</color>
+    <color name="dark_youtube_primary_color">#101214</color>
+    <color name="dark_youtube_accent_color">#FF4B4B</color>
 
     <!-- SoundCloud -->
-    <color name="light_soundcloud_primary_color">#21171B</color>
-    <color name="light_soundcloud_accent_color">#D51B26</color>
+    <color name="light_soundcloud_primary_color">#1B1E22</color>
+    <color name="light_soundcloud_accent_color">#C8101A</color>
 
-    <color name="dark_soundcloud_primary_color">#100B0D</color>
-    <color name="dark_soundcloud_accent_color">#FF4B55</color>
+    <color name="dark_soundcloud_primary_color">#101214</color>
+    <color name="dark_soundcloud_accent_color">#FF4B4B</color>
 
     <!-- PeerTube -->
-    <color name="light_peertube_primary_color">#21171B</color>
-    <color name="light_peertube_accent_color">#D51B26</color>
+    <color name="light_peertube_primary_color">#1B1E22</color>
+    <color name="light_peertube_accent_color">#C8101A</color>
 
-    <color name="dark_peertube_primary_color">#100B0D</color>
-    <color name="dark_peertube_accent_color">#FF4B55</color>
+    <color name="dark_peertube_primary_color">#101214</color>
+    <color name="dark_peertube_accent_color">#FF4B4B</color>
 
     <!-- media.ccc.de -->
-    <color name="light_media_ccc_primary_color">#21171B</color>
-    <color name="light_media_ccc_accent_color">#D51B26</color>
+    <color name="light_media_ccc_primary_color">#1B1E22</color>
+    <color name="light_media_ccc_accent_color">#C8101A</color>
 
-    <color name="dark_media_ccc_primary_color">#100B0D</color>
-    <color name="dark_media_ccc_accent_color">#FF4B55</color>
+    <color name="dark_media_ccc_primary_color">#101214</color>
+    <color name="dark_media_ccc_accent_color">#FF4B4B</color>
 
     <!-- Bandcamp -->
-    <color name="light_bandcamp_primary_color">#21171B</color>
-    <color name="light_bandcamp_accent_color">#D51B26</color>
+    <color name="light_bandcamp_primary_color">#1B1E22</color>
+    <color name="light_bandcamp_accent_color">#C8101A</color>
 
-    <color name="dark_bandcamp_primary_color">#100B0D</color>
-    <color name="dark_bandcamp_accent_color">#FF4B55</color>
+    <color name="dark_bandcamp_primary_color">#101214</color>
+    <color name="dark_bandcamp_accent_color">#FF4B4B</color>
 
 </resources>

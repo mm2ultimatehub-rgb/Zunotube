@@ -1,5 +1,6 @@
 package org.schabi.newpipe
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -28,22 +29,31 @@ class NewVersionWorker(
     workerParams: WorkerParameters
 ) : Worker(context, workerParams) {
 
+    private fun showManualCheckFailed() {
+        if (inputData.getBoolean(IS_MANUAL, false)) {
+            ContextCompat.getMainExecutor(applicationContext).execute {
+                Toast.makeText(
+                    applicationContext,
+                    R.string.update_check_failed_toast,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     /**
-     * Method to compare the current and latest available app version.
-     * If a newer version is available, we show the update notification.
-     *
-     * @param versionName    Name of new version
-     * @param apkLocationUrl Url with the new apk
-     * @param versionCode    Code of new version
+     * Notifies the user about a newer release. The notification opens the release notes,
+     * while its action button opens the exact signed APK asset.
      */
     private fun compareAppVersionAndShowNotification(
         versionName: String,
-        apkLocationUrl: String?,
+        releaseNotes: String,
+        releasePageUrl: String,
+        apkLocationUrl: String,
         versionCode: Int
     ) {
         if (BuildConfig.VERSION_CODE >= versionCode) {
             if (inputData.getBoolean(IS_MANUAL, false)) {
-                // Show toast stating that the app is up-to-date if the update check was manual.
                 ContextCompat.getMainExecutor(applicationContext).execute {
                     Toast.makeText(
                         applicationContext,
@@ -55,22 +65,56 @@ class NewVersionWorker(
             return
         }
 
-        // A pending intent to open the apk location url in the browser.
-        val intent = Intent(Intent.ACTION_VIEW, apkLocationUrl?.toUri())
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val pendingIntent = PendingIntentCompat.getActivity(
+        val releaseIntent = Intent(Intent.ACTION_VIEW, releasePageUrl.toUri()).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val releasePendingIntent = PendingIntentCompat.getActivity(
             applicationContext,
-            0,
-            intent,
-            0,
+            1,
+            releaseIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT,
             false
         )
+
+        val downloadIntent = Intent(Intent.ACTION_VIEW, apkLocationUrl.toUri()).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val downloadPendingIntent = PendingIntentCompat.getActivity(
+            applicationContext,
+            2,
+            downloadIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT,
+            false
+        )
+
+        val notesPreview = releaseNotes
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filterNot {
+                it.startsWith("Version:", ignoreCase = true)
+                    || it.startsWith("Version Code:", ignoreCase = true)
+                    || it.startsWith("Package:", ignoreCase = true)
+                    || it.startsWith("Signed with", ignoreCase = true)
+                    || it.equals("ZunoTube Android release.", ignoreCase = true)
+            }
+            .take(6)
+            .joinToString("\n")
+            .take(1200)
+            .ifBlank {
+                applicationContext.getString(
+                    R.string.app_update_available_notification_text,
+                    versionName
+                )
+            }
+
         val channelId = applicationContext.getString(R.string.app_update_notification_channel_id)
-        val notificationBuilder = NotificationCompat.Builder(applicationContext, channelId)
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(R.drawable.ic_newpipe_update)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(releasePendingIntent)
             .setContentTitle(
                 applicationContext.getString(R.string.app_update_available_notification_title)
             )
@@ -80,31 +124,34 @@ class NewVersionWorker(
                     versionName
                 )
             )
+            .setStyle(NotificationCompat.BigTextStyle().bigText(notesPreview))
+            .addAction(
+                R.drawable.ic_file_download,
+                applicationContext.getString(R.string.download_update_apk),
+                downloadPendingIntent
+            )
+            .build()
 
         val notificationManager = NotificationManagerCompat.from(applicationContext)
         if (notificationManager.areNotificationsEnabled()) {
-            notificationManager.notify(2000, notificationBuilder.build())
+            notificationManager.notify(2000, notification)
         }
     }
 
     @Throws(IOException::class, ReCaptchaException::class)
     private fun checkNewVersion() {
-        // Check if the current apk is a github one or not.
         if (!ReleaseVersionUtil.isReleaseApk) {
             return
         }
 
         if (!inputData.getBoolean(IS_MANUAL, false)) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(applicationContext)
-            // Check if the last request has happened a certain time ago
-            // to reduce the number of API requests.
             val expiry = prefs.getLong(applicationContext.getString(R.string.update_expiry_key), 0)
             if (!ReleaseVersionUtil.isLastUpdateCheckExpired(expiry)) {
                 return
             }
         }
 
-        // Make a network request to get latest ZunoTube release data.
         val response = DownloaderImpl.getInstance().get(ZUNOTUBE_RELEASES_API_URL)
         handleResponse(response)
     }
@@ -112,8 +159,6 @@ class NewVersionWorker(
     private fun handleResponse(response: Response) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(applicationContext)
         try {
-            // Store a timestamp which needs to be exceeded,
-            // before a new request to the API is made.
             val newExpiry = ReleaseVersionUtil.coerceUpdateCheckExpiry(response.getHeader("expires"))
             prefs.edit {
                 putLong(applicationContext.getString(R.string.update_expiry_key), newExpiry)
@@ -124,39 +169,52 @@ class NewVersionWorker(
             }
         }
 
-        // Read the latest release published in this repository. The release body
-        // carries the monotonically increasing Android version code.
         try {
             val release = JSONObject(response.responseBody())
             val versionName = release.optString("tag_name").removePrefix("v")
             val releaseNotes = release.optString("body")
             val versionCode = Regex(
-                """(?im)^version code:\s*(\d+)\s*$"""
+                """(?im)^version code:\\s*(\\d+)\\s*$"""
             ).find(releaseNotes)?.groupValues?.get(1)?.toIntOrNull()
+
+            val releasePageUrl = release.optString("html_url")
+                .takeIf { it.startsWith(RELEASE_PAGE_PREFIX) }
+                ?: RELEASES_URL
+
             val assets = release.optJSONArray("assets")
             var apkLocationUrl: String? = null
-
             if (assets != null) {
                 for (index in 0 until assets.length()) {
                     val asset = assets.optJSONObject(index) ?: continue
                     val name = asset.optString("name")
-                    if (name.endsWith(".apk", ignoreCase = true)) {
-                        apkLocationUrl = asset.optString("browser_download_url")
-                            .takeIf { it.isNotBlank() }
-                        if (apkLocationUrl != null) break
+                    val url = asset.optString("browser_download_url")
+                    if (name.endsWith(".apk", ignoreCase = true)
+                        && url.startsWith(APK_DOWNLOAD_PREFIX)) {
+                        apkLocationUrl = url
+                        break
                     }
                 }
             }
 
             if (versionName.isNotBlank() && versionCode != null && apkLocationUrl != null) {
-                compareAppVersionAndShowNotification(versionName, apkLocationUrl, versionCode)
-            } else if (DEBUG) {
-                Log.w(TAG, "Latest ZunoTube release has no version code or APK asset")
+                compareAppVersionAndShowNotification(
+                    versionName,
+                    releaseNotes,
+                    releasePageUrl,
+                    apkLocationUrl,
+                    versionCode
+                )
+            } else {
+                if (DEBUG) {
+                    Log.w(TAG, "Latest ZunoTube release has no valid version code or signed APK asset")
+                }
+                showManualCheckFailed()
             }
         } catch (e: JSONException) {
             if (DEBUG) {
                 Log.w(TAG, "Could not parse latest ZunoTube release JSON", e)
             }
+            showManualCheckFailed()
         }
     }
 
@@ -166,9 +224,11 @@ class NewVersionWorker(
             Result.success()
         } catch (e: IOException) {
             Log.w(TAG, "Could not fetch ZunoTube release API: probably network problem", e)
+            showManualCheckFailed()
             Result.failure()
         } catch (e: ReCaptchaException) {
             Log.e(TAG, "ReCaptchaException should never happen here.", e)
+            showManualCheckFailed()
             Result.failure()
         }
     }
@@ -176,22 +236,15 @@ class NewVersionWorker(
     companion object {
         private val DEBUG = MainActivity.DEBUG
         private val TAG = NewVersionWorker::class.java.simpleName
-        private const val ZUNOTUBE_RELEASES_API_URL = "https://api.github.com/repos/mm2ultimatehub-rgb/Zunotube/releases/latest"
+        private const val ZUNOTUBE_RELEASES_API_URL =
+            "https://api.github.com/repos/mm2ultimatehub-rgb/Zunotube/releases/latest"
+        private const val RELEASES_URL = "https://github.com/mm2ultimatehub-rgb/Zunotube/releases"
+        private const val RELEASE_PAGE_PREFIX =
+            "https://github.com/mm2ultimatehub-rgb/Zunotube/releases/"
+        private const val APK_DOWNLOAD_PREFIX =
+            "https://github.com/mm2ultimatehub-rgb/Zunotube/releases/download/"
         private const val IS_MANUAL = "isManual"
 
-        /**
-         * Start a new worker which checks if all conditions for performing a version check are met,
-         * fetches the latest release from the ZunoTube GitHub repository and displays
-         * an update notification when a newer release is available.
-         * <br></br>
-         * Following conditions need to be met, before data is requested from the server:
-         *
-         *  *  The app uses the persistent ZunoTube release signing key. Every update
-         * must use the same key as the installed version.
-         *  * The user enabled searching for and notifying about updates in the settings.
-         *  * The app did not recently check for updates.
-         * We do not want to make unnecessary connections and DOS our servers.
-         */
         @JvmStatic
         fun enqueueNewVersionCheckingWork(context: Context, isManual: Boolean) {
             val workRequest = OneTimeWorkRequestBuilder<NewVersionWorker>()

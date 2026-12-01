@@ -317,6 +317,13 @@
     <string name="restore_defaults_confirmation">Öntanımlıları geri yüklemek istiyor musunuz?</string>
     <string name="subscribers_count_not_available">Abone sayısı yok</string>
     <string name="main_page_content_summary">Ana sayfada hangi sekmeler gösterilir</string>
+    <string name="current_app_version_title">Yüklü sürüm</string>
+    <string name="current_app_version_summary">Sürüm %1$s (kod %2$d)</string>
+    <string name="all_releases_title">Tüm sürümler</string>
+    <string name="all_releases_description">ZunoTube sürümlerini, APK dosyalarını ve değişiklik notlarını aç</string>
+    <string name="download_update_apk">APK’yı indir</string>
+    <string name="update_check_failed_toast">Güncellemeler denetlenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+
     <string name="updates_setting_title">Güncellemeler</string>
     <string name="updates_setting_description">Yeni sürüm olduğunda uygulama güncellemesi için bildirim göster</string>
     <string name="list_view_mode">Liste görünümü kipi</string>
@@ -664,7 +671,7 @@
     <string name="fast_mode">Hızlı kip</string>
     <string name="app_update_unavailable_toast">En yeni ZunoTube sürümünü kullanıyorsunuz</string>
     <string name="app_update_available_notification_title">ZunoTube güncellemesi var!</string>
-    <string name="app_update_available_notification_text">%s indirmek için dokunun</string>
+    <string name="app_update_available_notification_text">%s sürümü hazır. Yenilikleri açın veya APK’yı indir düğmesini kullanın.</string>
     <string name="import_subscriptions_hint">3-nokta menüsünden abonelikleri içe veya dışa aktarın</string>
     <string name="night_theme_available">Bu seçenek yalnızca tema için %s seçildiğinde kullanılabilir</string>
     <string name="unset_playlist_thumbnail">Kalıcı küçük resmin ayarını kaldır</string>

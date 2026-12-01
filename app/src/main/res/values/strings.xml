@@ -579,6 +579,13 @@
     <string name="streams_notifications_network_title">Required network connection</string>
     <string name="any_network">Any network</string>
     <!-- Updates Settings -->
+    <string name="current_app_version_title">Installed version</string>
+    <string name="current_app_version_summary">Version %1$s (code %2$d)</string>
+    <string name="all_releases_title">All releases</string>
+    <string name="all_releases_description">Open ZunoTube releases, APK files and changelogs</string>
+    <string name="download_update_apk">Download APK</string>
+    <string name="update_check_failed_toast">Could not check for updates. Check your connection and try again.</string>
+
     <string name="updates_setting_title">Updates</string>
     <string name="updates_setting_description">Show a notification to prompt app update when a new version is available</string>
     <string name="check_for_updates">Check for updates</string>
@@ -609,7 +616,7 @@
     <!-- App update notification -->
     <string name="app_update_unavailable_toast">You are running the latest version of ZunoTube</string>
     <string name="app_update_available_notification_title">ZunoTube update is available!</string>
-    <string name="app_update_available_notification_text">Tap to download %s</string>
+    <string name="app_update_available_notification_text">Version %s is ready. Open the release notes or use Download APK.</string>
     <string name="missions_header_finished">Finished</string>
     <string name="missions_header_pending">Pending</string>
     <string name="paused">paused</string>

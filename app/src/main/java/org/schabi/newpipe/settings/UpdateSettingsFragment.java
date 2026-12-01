@@ -2,16 +2,22 @@ package org.schabi.newpipe.settings;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 
+import org.schabi.newpipe.BuildConfig;
 import org.schabi.newpipe.NewVersionWorker;
 import org.schabi.newpipe.R;
 
 public class UpdateSettingsFragment extends BasePreferenceFragment {
+    private static final String RELEASES_URL =
+            "https://github.com/mm2ultimatehub-rgb/Zunotube/releases";
+
     private final Preference.OnPreferenceChangeListener updatePreferenceChange = (p, nVal) -> {
         final boolean checkForUpdates = (boolean) nVal;
         defaultPreferences.edit()
@@ -30,14 +36,26 @@ public class UpdateSettingsFragment extends BasePreferenceFragment {
         return true;
     };
 
+    private final Preference.OnPreferenceClickListener allReleasesClick = preference -> {
+        final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL));
+        startActivity(intent);
+        return true;
+    };
+
     @Override
     public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
         addPreferencesFromResourceRegistry();
+
+        requirePreference(R.string.current_app_version_key).setSummary(
+                getString(R.string.current_app_version_summary,
+                        BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
 
         requirePreference(R.string.update_app_key)
                 .setOnPreferenceChangeListener(updatePreferenceChange);
         requirePreference(R.string.manual_update_key)
                 .setOnPreferenceClickListener(manualUpdateClick);
+        requirePreference(R.string.all_releases_key)
+                .setOnPreferenceClickListener(allReleasesClick);
     }
 
     public static void askForConsentToUpdateChecks(final Context context) {

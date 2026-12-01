@@ -197,6 +197,13 @@
     <string name="main_page_content_summary">Əsas səhifədə hansı tablar göstərilir</string>
     <string name="main_page_content">Əsas səhifə məzmunu</string>
     <string name="updates_setting_description">Yeni versiya mövcud olduqda tətbiq yeniləməsini xatırlatmaq üçün bildiriş göstər</string>
+    <string name="current_app_version_title">Quraşdırılmış versiya</string>
+    <string name="current_app_version_summary">Versiya %1$s (kod %2$d)</string>
+    <string name="all_releases_title">Bütün buraxılışlar</string>
+    <string name="all_releases_description">ZunoTube buraxılışlarını, APK fayllarını və yenilik qeydlərini aç</string>
+    <string name="download_update_apk">APK-nı yüklə</string>
+    <string name="update_check_failed_toast">Yeniləmələri yoxlamaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.</string>
+
     <string name="updates_setting_title">Yeniləmələr</string>
     <string name="limit_mobile_data_usage_title">Mobil məlumat istifadə edərkən ayırdetməni məhdudlaşdır</string>
     <string name="limit_data_usage_none_description">Limitsiz</string>
@@ -665,7 +672,7 @@
     <string name="app_update_unavailable_toast">ZunoTube-un ən son versiyasını işlədirsiniz</string>
     <string name="fast_mode">Sürətli rejim</string>
     <string name="import_subscriptions_hint">3 nöqtə menyudan abunəlikləri idxal və ya ixrac et</string>
-    <string name="app_update_available_notification_text">%s endirmək üçün toxun</string>
+    <string name="app_update_available_notification_text">%s versiyası hazırdır. Yenilik qeydlərini açın və ya APK-nı yüklə düyməsindən istifadə edin.</string>
     <string name="night_theme_available">Bu seçim yalnız kolorit üçün %s seçildikdə əlçatandır</string>
     <string name="unset_playlist_thumbnail">Daimi miniatürü ləğv et</string>
     <string name="card">Kart</string>

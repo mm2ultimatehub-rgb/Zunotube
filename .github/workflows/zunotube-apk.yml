@@ -10,7 +10,7 @@ on:
       ref:
         description: Branch or release tag to build
         required: true
-        default: zuno-customize
+        default: dev
 
 permissions:
   contents: write
