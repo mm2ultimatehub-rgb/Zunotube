@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
+import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
@@ -156,11 +157,10 @@ class NewVersionWorker(
         handleResponse(response)
     }
 
-    private fun handleResponse(response: Response) {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(applicationContext)
+    private fun saveUpdateCheckExpiry(response: Response) {
         try {
             val newExpiry = ReleaseVersionUtil.coerceUpdateCheckExpiry(response.getHeader("expires"))
-            prefs.edit {
+            PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
                 putLong(applicationContext.getString(R.string.update_expiry_key), newExpiry)
             }
         } catch (e: Exception) {
@@ -168,7 +168,9 @@ class NewVersionWorker(
                 Log.w(TAG, "Could not extract and save new expiry date", e)
             }
         }
+    }
 
+    private fun handleResponse(response: Response) {
         try {
             val release = JSONObject(response.responseBody())
             val versionName = release.optString("tag_name").removePrefix("v")
@@ -188,8 +190,12 @@ class NewVersionWorker(
                     val asset = assets.optJSONObject(index) ?: continue
                     val name = asset.optString("name")
                     val url = asset.optString("browser_download_url")
+                    val contentType = asset.optString("content_type")
+                    val size = asset.optLong("size", 0L)
                     if (name.endsWith(".apk", ignoreCase = true) &&
-                        url.startsWith(APK_DOWNLOAD_PREFIX)
+                        url.startsWith(APK_DOWNLOAD_PREFIX) &&
+                        contentType == APK_CONTENT_TYPE &&
+                        size > 0L
                     ) {
                         apkLocationUrl = url
                         break
@@ -198,6 +204,7 @@ class NewVersionWorker(
             }
 
             if (versionName.isNotBlank() && versionCode != null && apkLocationUrl != null) {
+                saveUpdateCheckExpiry(response)
                 compareAppVersionAndShowNotification(
                     versionName,
                     releaseNotes,
@@ -244,6 +251,8 @@ class NewVersionWorker(
             "https://github.com/mm2ultimatehub-rgb/Zunotube/releases/"
         private const val APK_DOWNLOAD_PREFIX =
             "https://github.com/mm2ultimatehub-rgb/Zunotube/releases/download/"
+        private const val APK_CONTENT_TYPE = "application/vnd.android.package-archive"
+        private const val UPDATE_CHECK_WORK_NAME = "zunotube_release_update_check"
         private const val IS_MANUAL = "isManual"
 
         @JvmStatic
@@ -251,7 +260,16 @@ class NewVersionWorker(
             val workRequest = OneTimeWorkRequestBuilder<NewVersionWorker>()
                 .setInputData(workDataOf(IS_MANUAL to isManual))
                 .build()
-            WorkManager.getInstance(context).enqueue(workRequest)
+            val workPolicy = if (isManual) {
+                ExistingWorkPolicy.REPLACE
+            } else {
+                ExistingWorkPolicy.KEEP
+            }
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                UPDATE_CHECK_WORK_NAME,
+                workPolicy,
+                workRequest
+            )
         }
     }
 }

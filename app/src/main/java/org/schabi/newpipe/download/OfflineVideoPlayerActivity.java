@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -34,7 +35,7 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     private static final String EXTRA_TITLE = "offline_video_title";
     private static final String EXTRA_MIME = "offline_video_mime";
     private static final String EXTRA_THUMBNAIL = "offline_video_thumbnail";
-    private static final int MAX_ATTACH_ATTEMPTS = 50;
+    private static final int MAX_ATTACH_ATTEMPTS = 150;
     private static final long ATTACH_RETRY_DELAY_MS = 100L;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -48,6 +49,8 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     private int attachAttempts;
     @Nullable
     private String videoUri;
+    @NonNull
+    private String videoTitle = "";
 
     private final ServiceConnection playerServiceConnection = new ServiceConnection() {
         @Override
@@ -84,7 +87,10 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_offline_video_player);
 
         final Toolbar toolbar = findViewById(R.id.offline_player_toolbar);
-        toolbar.setTitle(getIntent().getStringExtra(EXTRA_TITLE));
+        final String suppliedTitle = getIntent().getStringExtra(EXTRA_TITLE);
+        videoTitle = suppliedTitle == null || suppliedTitle.isBlank()
+                ? getString(R.string.offline_player_title) : suppliedTitle;
+        toolbar.setTitle(videoTitle);
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
         toolbar.setNavigationContentDescription(R.string.close);
         toolbar.setNavigationOnClickListener(view -> finish());
@@ -102,7 +108,7 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
             final String mimeType = getIntent().getStringExtra(EXTRA_MIME);
             final String thumbnailUrl = getIntent().getStringExtra(EXTRA_THUMBNAIL);
             final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
-                    toolbar.getTitle().toString(),
+                    videoTitle,
                     videoUri,
                     mimeType == null || mimeType.isBlank() ? "video/*" : mimeType,
                     false,
@@ -119,6 +125,9 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
                 .setAction(PlayerService.BIND_PLAYER_HOLDER_ACTION);
         serviceBound = bindService(serviceIntent, playerServiceConnection,
                 Context.BIND_AUTO_CREATE);
+        if (!serviceBound) {
+            showPlayerError();
+        }
     }
 
     private void attachPlayer() {
@@ -151,12 +160,20 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     private void retryAttach() {
         if (attachAttempts >= MAX_ATTACH_ATTEMPTS) {
             mainHandler.removeCallbacks(attachPlayerRunnable);
+            showPlayerError();
             return;
         }
 
         attachAttempts++;
         mainHandler.removeCallbacks(attachPlayerRunnable);
         mainHandler.postDelayed(attachPlayerRunnable, ATTACH_RETRY_DELAY_MS);
+    }
+
+    private void showPlayerError() {
+        if (!isFinishing()) {
+            Toast.makeText(this, R.string.player_stream_failure, Toast.LENGTH_LONG).show();
+            finish();
+        }
     }
 
     @Override
@@ -172,7 +189,11 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
             final Player player = playerService.getPlayer();
             if (player != null && !player.exoPlayerIsNull()
                     && player.getPlayQueue() != null) {
-                player.useVideoAndSubtitles(false);
+                final PlayQueueItem currentItem = player.getPlayQueue().getItem();
+                if (currentItem != null && currentItem.isLocalFile()
+                        && videoUri != null && videoUri.equals(currentItem.getUrl())) {
+                    player.useVideoAndSubtitles(false);
+                }
             }
         }
 

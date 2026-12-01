@@ -1,14 +1,18 @@
 # ZunoTube
 
-ZunoTube is an independently branded Android video client built from the NewPipe codebase.
+ZunoTube is an independently branded Android video client built from the NewPipe codebase, focused on YouTube.
 
 ## App identity
 
 - Display name: ZunoTube
 - Android application ID: `com.mm2ultimatehub.zunotube`
-- Initial ZunoTube version: `0.1.0`
-- Visual identity: charcoal background, metallic red, and silver
-- Android package namespace remains the upstream Java/Kotlin namespace for source compatibility; the installable application ID is separate.
+- Visual identity: graphite, metallic red, and silver
+- Main browsing source: YouTube
+- Offline media: downloaded audio and video are available from the in-app Downloads area
+- Background playback: audio uses the persistent media service and its notification controls
+- Offline video: video is rendered in-app and hands audio playback to the media service when the app is backgrounded
+
+The Android package namespace remains the upstream Java/Kotlin namespace for source compatibility; the installable application ID is separate. The user-facing service selector is intentionally omitted so browsing, search, subscriptions, and the home page stay on YouTube.
 
 ## Upstream and licensing
 
@@ -23,4 +27,4 @@ The Android release workflow accepts these repository Actions secrets:
 - `ZUNOTUBE_KEY_ALIAS`
 - `ZUNOTUBE_KEY_PASSWORD`
 
-Use a persistent release keystore and keep it private. Without all four secrets, the workflow deliberately labels its Release APK as unsigned; Android will not install that artifact until it is signed.
+Use a persistent release keystore and keep it private. Releases are built only through the signed release workflow; the APK certificate is verified against the configured keystore before publication.
