@@ -115,7 +115,8 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        final Intent serviceIntent = new Intent(this, PlayerService.class);
+        final Intent serviceIntent = new Intent(this, PlayerService.class)
+                .setAction(PlayerService.BIND_PLAYER_HOLDER_ACTION);
         serviceBound = bindService(serviceIntent, playerServiceConnection, Context.BIND_AUTO_CREATE);
     }
 
