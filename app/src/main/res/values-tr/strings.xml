@@ -842,4 +842,5 @@
     <string name="offline_library_label">ZunoTube Çevrimdışı</string>
     <string name="offline_player_title">Çevrimdışı video</string>
     <string name="offline_playing_audio">Çevrimdışı ses çalıyor</string>
+    <string name="download_thumbnail_description">İndirilen medya küçük resmi</string>
 </resources>

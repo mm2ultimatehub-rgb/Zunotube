@@ -64,12 +64,10 @@ import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.download.OfflineVideoPlayerActivity;
-import org.schabi.newpipe.player.Player;
-import org.schabi.newpipe.player.PlayerIntentType;
-import org.schabi.newpipe.player.PlayerService;
-import org.schabi.newpipe.player.PlayerType;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
+import org.schabi.newpipe.util.image.CoilHelper;
+import org.schabi.newpipe.util.image.ImageStrategy;
 import org.schabi.newpipe.streams.io.StoredFileHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
@@ -82,6 +80,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Date;
 import java.util.Locale;
+import java.util.List;
 import java.text.DateFormat;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -206,7 +205,20 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         Utility.FileType type = Utility.getFileType(item.mission.kind, item.mission.storage.getName());
 
-        h.icon.setImageResource(Utility.getIconForFileType(type));
+        String thumbnailUrl = item.mission.thumbnailUrl;
+        if (thumbnailUrl == null) {
+            thumbnailUrl = getLegacyYouTubeThumbnailUrl(item.mission.source);
+        }
+        if (thumbnailUrl != null && ImageStrategy.shouldLoadImages()) {
+            h.icon.setVisibility(View.INVISIBLE);
+            h.thumbnail.setVisibility(View.VISIBLE);
+            CoilHelper.INSTANCE.loadThumbnail(h.thumbnail,
+                    ImageStrategy.dbUrlToImageList(thumbnailUrl));
+        } else {
+            h.thumbnail.setVisibility(View.GONE);
+            h.icon.setVisibility(View.VISIBLE);
+            h.icon.setImageResource(Utility.getIconForFileType(type));
+        }
         h.name.setText(item.mission.storage.getName());
 
         h.progress.setColors(Utility.getBackgroundForFileType(mContext, type), Utility.getForegroundForFileType(mContext, type));
@@ -356,6 +368,41 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
     }
 
+    private static String getLegacyYouTubeThumbnailUrl(final String source) {
+        if (source == null || source.isEmpty()) {
+            return null;
+        }
+
+        final Uri uri = Uri.parse(source);
+        final String host = uri.getHost();
+        if (host == null) {
+            return null;
+        }
+        final String normalizedHost = host.toLowerCase(Locale.ROOT);
+        if (!normalizedHost.equals("youtu.be")
+                && !normalizedHost.endsWith("youtube.com")) {
+            return null;
+        }
+
+        String videoId = uri.getQueryParameter("v");
+        if (videoId == null || videoId.isEmpty()) {
+            final List<String> pathSegments = uri.getPathSegments();
+            if (normalizedHost.equals("youtu.be") && !pathSegments.isEmpty()) {
+                videoId = pathSegments.get(0);
+            } else if (pathSegments.size() > 1
+                    && (pathSegments.get(0).equals("shorts")
+                    || pathSegments.get(0).equals("embed")
+                    || pathSegments.get(0).equals("live"))) {
+                videoId = pathSegments.get(1);
+            }
+        }
+
+        if (videoId == null || !videoId.matches("[A-Za-z0-9_-]{11}")) {
+            return null;
+        }
+        return "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg";
+    }
+
     private void viewWithFileProvider(Mission mission) {
         if (checkInvalidFile(mission)) return;
 
@@ -368,12 +415,8 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
                 && mimeType.startsWith("audio/")) {
             final PlayQueueItem localItem = PlayQueueItem.createLocalFile(
                     fileName, fileUri.toString(), mimeType, true);
-            final Intent playbackIntent = NavigationHelper.getPlayerIntent(
-                    mContext, PlayerService.class, new SinglePlayQueue(localItem),
-                    PlayerIntentType.AllOthers)
-                    .putExtra(Player.PLAYER_TYPE, PlayerType.AUDIO);
-            ContextCompat.startForegroundService(mContext, playbackIntent);
-            Toast.makeText(mContext, R.string.offline_playing_audio, Toast.LENGTH_SHORT).show();
+            NavigationHelper.playOnBackgroundPlayer(
+                    mContext, new SinglePlayQueue(localItem), false);
             return;
         }
 
@@ -885,6 +928,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         TextView status;
         ImageView icon;
+        ImageView thumbnail;
         TextView name;
         TextView size;
         TextView date;
@@ -917,6 +961,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             status = itemView.findViewById(R.id.item_status);
             name = itemView.findViewById(R.id.item_name);
             icon = itemView.findViewById(R.id.item_icon);
+            thumbnail = itemView.findViewById(R.id.item_thumbnail);
             size = itemView.findViewById(R.id.item_size);
             date = itemView.findViewById(R.id.item_date);
 

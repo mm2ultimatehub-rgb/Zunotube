@@ -842,4 +842,5 @@
     <string name="offline_library_label">ZunoTube Oflayn</string>
     <string name="offline_player_title">Oflayn video</string>
     <string name="offline_playing_audio">Oflayn audio səsləndirilir</string>
+    <string name="download_thumbnail_description">Yüklənmiş medianın kiçik şəkli</string>
 </resources>

@@ -69,15 +69,7 @@ public final class OfflineVideoPlayerActivity extends AppCompatActivity {
         player.play();
     }
 
-    @Override
-    protected void onPause() {
-        if (player != null) {
-            player.pause();
-        }
-        super.onPause();
-    }
-
-    @Override
+Remove forced pause from offline video screen    @Override
     protected void onDestroy() {
         if (playerView != null) {
             playerView.setPlayer(null);

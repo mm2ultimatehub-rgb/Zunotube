@@ -46,7 +46,7 @@ public class PlayQueueItem implements Serializable {
                                                 @NonNull final String mimeType,
                                                 final boolean audio) {
         final PlayQueueItem item = new PlayQueueItem(
-                title, uri, -1, 0, List.of(), "ZunoTube Offline", "",
+                title, uri, -1, -1, List.of(), "ZunoTube Offline", "",
                 audio ? StreamType.AUDIO_STREAM : StreamType.VIDEO_STREAM);
         item.localFile = true;
         item.localMimeType = mimeType;

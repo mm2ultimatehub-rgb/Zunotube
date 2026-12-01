@@ -45,6 +45,18 @@
         </RelativeLayout>
 
         <ImageView
+            android:id="@+id/item_thumbnail"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_below="@id/item_title_line"
+            android:layout_centerHorizontal="true"
+            android:background="@drawable/download_thumbnail_background"
+            android:clipToOutline="true"
+            android:contentDescription="@string/download_thumbnail_description"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <ImageView
             android:id="@+id/item_icon"
             android:layout_width="72dp"
             android:layout_height="72dp"
