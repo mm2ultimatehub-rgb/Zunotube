@@ -25,7 +25,6 @@
         android:background="@drawable/zuno_thumbnail_background"
         android:clipToOutline="true"
         android:src="@drawable/placeholder_thumbnail_video"
-        app:layout_constraintBottom_toTopOf="@+id/itemProgressView"
         app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -107,6 +106,6 @@
         android:progressDrawable="?progress_horizontal_drawable"
         app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
-        app:layout_constraintBottom_toBottomOf="@id/itemThumbnailView" />
+        app:layout_constraintTop_toBottomOf="@+id/itemThumbnailView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
