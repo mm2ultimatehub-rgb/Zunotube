@@ -34,8 +34,14 @@ class ZunoWaveSplashViewTest {
         splashView.layout(0, 0, width, height)
         splashView.draw(Canvas(bitmap))
 
-        assertTrue("The launch overlay must draw its background", bitmap.getPixel(8, 8) != Color.TRANSPARENT)
-        assertTrue("The launch overlay must draw the brand mark", bitmap.getPixel(width / 2, 230) != Color.TRANSPARENT)
+        assertTrue(
+            "The launch overlay must draw its background",
+            bitmap.getPixel(8, 8) != Color.TRANSPARENT
+        )
+        assertTrue(
+            "The launch overlay must draw the brand mark",
+            bitmap.getPixel(width / 2, height * 37 / 100) != Color.TRANSPARENT
+        )
 
         bitmap.recycle()
     }
