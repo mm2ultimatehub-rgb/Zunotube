@@ -2,27 +2,27 @@
 <resources>
     <!-- YouTube -->
     <color name="light_youtube_primary_color">#1B1D23</color>
-    <color name="light_youtube_accent_color">#B5121B</color>
+    <color name="light_youtube_accent_color">#078B91</color>
     <color name="dark_youtube_primary_color">#090A0D</color>
-    <color name="dark_youtube_accent_color">#E50914</color>
+    <color name="dark_youtube_accent_color">#19CFCB</color>
     <!-- SoundCloud -->
     <color name="light_soundcloud_primary_color">#1B1D23</color>
-    <color name="light_soundcloud_accent_color">#B5121B</color>
+    <color name="light_soundcloud_accent_color">#078B91</color>
     <color name="dark_soundcloud_primary_color">#090A0D</color>
-    <color name="dark_soundcloud_accent_color">#E50914</color>
+    <color name="dark_soundcloud_accent_color">#19CFCB</color>
     <!-- PeerTube -->
     <color name="light_peertube_primary_color">#1B1D23</color>
-    <color name="light_peertube_accent_color">#B5121B</color>
+    <color name="light_peertube_accent_color">#078B91</color>
     <color name="dark_peertube_primary_color">#090A0D</color>
-    <color name="dark_peertube_accent_color">#E50914</color>
+    <color name="dark_peertube_accent_color">#19CFCB</color>
     <!-- media.ccc.de -->
     <color name="light_media_ccc_primary_color">#1B1D23</color>
-    <color name="light_media_ccc_accent_color">#B5121B</color>
+    <color name="light_media_ccc_accent_color">#078B91</color>
     <color name="dark_media_ccc_primary_color">#090A0D</color>
-    <color name="dark_media_ccc_accent_color">#E50914</color>
+    <color name="dark_media_ccc_accent_color">#19CFCB</color>
     <!-- Bandcamp -->
     <color name="light_bandcamp_primary_color">#1B1D23</color>
-    <color name="light_bandcamp_accent_color">#B5121B</color>
+    <color name="light_bandcamp_accent_color">#078B91</color>
     <color name="dark_bandcamp_primary_color">#090A0D</color>
-    <color name="dark_bandcamp_accent_color">#E50914</color>
+    <color name="dark_bandcamp_accent_color">#19CFCB</color>
 </resources>
