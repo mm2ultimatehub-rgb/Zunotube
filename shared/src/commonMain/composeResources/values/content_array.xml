@@ -1,5 +1,21 @@
 <resources>
     <string-array name="app_language_name">
+        <item>@string/systems_language</item>
+        <item>Afrikaans</item>
+        <item>অসমীয়া</item>
+        <item>Boarisch</item>
+        <item>Bamanankan</item>
+        <item>Crnogorski</item>
+        <item>Cymraeg</item>
+        <item>English (UK)</item>
+        <item>Kreyòl ayisyen</item>
+        <item>Қазақша</item>
+        <item>Lumbaart</item>
+        <item>မြန်မာ</item>
+        <item>Napulitano</item>
+        <item>සිංහල</item>
+        <item>Kiswahili</item>
+        <item>ئۇيغۇرچە</item>
         <item>Basa Acèh</item>
         <item>العربية</item>
         <item>العربية (ليبيا)</item>
@@ -98,6 +114,22 @@
         <item>正體中文</item>
     </string-array>
     <string-array name="app_language_code">
+        <item>@string/default_localization_key</item>
+        <item>af</item>
+        <item>as</item>
+        <item>bar</item>
+        <item>bm</item>
+        <item>cnr</item>
+        <item>cy</item>
+        <item>en-GB</item>
+        <item>ht</item>
+        <item>kk</item>
+        <item>lmo</item>
+        <item>my</item>
+        <item>nap</item>
+        <item>si</item>
+        <item>sw</item>
+        <item>ug</item>
         <item>ace</item>
         <item>ar</item>
         <item>ar-ly</item>
