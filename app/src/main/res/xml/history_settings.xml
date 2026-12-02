@@ -5,6 +5,14 @@
     android:title="@string/settings_category_history_title">
 
     <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="zuno_private_mode_enabled"
+        android:summary="@string/zuno_private_mode_summary"
+        android:title="@string/zuno_private_mode_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
         android:defaultValue="true"
         android:key="@string/enable_watch_history_key"
         android:summary="@string/enable_watch_history_summary"
