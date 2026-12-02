@@ -111,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_BOOKMARKS = -3;
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
+    private static final int ITEM_ID_TRENDING = -6;
     private static final int ITEM_ID_SETTINGS = 0;
 
     private static final int ORDER = 0;
@@ -250,7 +251,10 @@ public class MainActivity extends AppCompatActivity {
      * @throws ExtractionException if the service didn't provide available kiosks
      */
     private void addDrawerMenuForCurrentService() {
-        // Core ZunoTube destinations only; upstream category pages and links are hidden.
+        // The only discovery entry points are the real YouTube trends and the native feed.
+        drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_tabs_group, ITEM_ID_TRENDING, ORDER, R.string.zuno_trending)
+                .setIcon(R.drawable.ic_trending_up);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS, ORDER,
                         R.string.tab_subscriptions)
@@ -288,6 +292,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void tabSelected(final MenuItem item) {
         switch (item.getItemId()) {
+            case ITEM_ID_TRENDING:
+                openTrendingPage();
+                break;
             case ITEM_ID_SUBSCRIPTIONS:
                 NavigationHelper.openSubscriptionFragment(getSupportFragmentManager());
                 break;
@@ -303,6 +310,17 @@ public class MainActivity extends AppCompatActivity {
             case ITEM_ID_HISTORY:
                 NavigationHelper.openStatisticFragment(getSupportFragmentManager());
                 break;
+        }
+    }
+
+    private void openTrendingPage() {
+        try {
+            final StreamingService service = ServiceHelper.getSelectedService(this);
+            final String kioskId = service.getKioskList().getDefaultKioskId();
+            NavigationHelper.openKioskFragment(getSupportFragmentManager(),
+                    service.getServiceId(), kioskId);
+        } catch (final Exception e) {
+            ErrorUtil.showUiErrorSnackbar(this, "Opening YouTube trends", e);
         }
     }
 
