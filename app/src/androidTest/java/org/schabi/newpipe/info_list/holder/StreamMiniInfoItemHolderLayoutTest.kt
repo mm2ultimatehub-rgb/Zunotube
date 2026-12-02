@@ -89,5 +89,4 @@ class StreamMiniInfoItemHolderLayoutTest {
                 expectedColor, metadata.currentTextColor)
         }
     }
-
 }
