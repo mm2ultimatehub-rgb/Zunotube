@@ -568,23 +568,7 @@
                             android:textColor="@color/zuno_text"
                             android:drawableTint="@color/zuno_red" />
 
-                        <org.schabi.newpipe.views.NewPipeTextView
-                            android:id="@+id/detail_controls_crash_the_player"
-                            android:layout_width="@dimen/detail_control_width"
-                            android:layout_height="@dimen/detail_control_height"
-                            android:layout_gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:clickable="true"
-                            android:contentDescription="@string/crash_the_player"
-                            android:drawableTop="@drawable/ic_bug_report"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:paddingVertical="@dimen/detail_control_padding"
-                            android:text="@string/crash_the_player"
-                            android:textSize="11sp"
-                            android:textColor="@color/zuno_text"
-                            android:drawableTint="@color/zuno_red" />
+
 
                     </LinearLayout>
 
