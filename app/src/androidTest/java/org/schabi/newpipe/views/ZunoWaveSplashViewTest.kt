@@ -38,10 +38,26 @@ class ZunoWaveSplashViewTest {
             "The launch overlay must draw its background",
             bitmap.getPixel(8, 8) != Color.TRANSPARENT
         )
-        assertTrue(
-            "The launch overlay must draw the brand mark",
-            bitmap.getPixel(width / 2, height * 37 / 100) != Color.TRANSPARENT
-        )
+        val density = context.resources.displayMetrics.density
+        val logoCenterX = width / 2
+        val logoCenterY = height * 37 / 100
+        val logoRadius = (50f * density).toInt()
+        var hasTurquoiseLogoPixel = false
+        for (y in logoCenterY - logoRadius..logoCenterY + logoRadius) {
+            for (x in logoCenterX - logoRadius..logoCenterX + logoRadius) {
+                val pixel = bitmap.getPixel(x, y)
+                if (Color.red(pixel) > 100 && Color.green(pixel) > 180 &&
+                    Color.blue(pixel) > 180
+                ) {
+                    hasTurquoiseLogoPixel = true
+                    break
+                }
+            }
+            if (hasTurquoiseLogoPixel) {
+                break
+            }
+        }
+        assertTrue("The launch overlay must draw the turquoise brand mark", hasTurquoiseLogoPixel)
 
         bitmap.recycle()
     }
