@@ -1881,7 +1881,8 @@ public final class Player implements PlaybackListener, Listener {
 
     private void saveStreamProgressState(final long progressMillis) {
         getCurrentStreamInfo().ifPresent(info -> {
-            if (!prefs.getBoolean(context.getString(R.string.enable_watch_history_key), true)) {
+            if (prefs.getBoolean("zuno_private_mode_enabled", false)
+                    || !prefs.getBoolean(context.getString(R.string.enable_watch_history_key), true)) {
                 return;
             }
             if (DEBUG) {
