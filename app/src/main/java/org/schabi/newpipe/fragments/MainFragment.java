@@ -196,18 +196,15 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
     private void setupTabs() {
         tabsList.clear();
+        // The home navigation has a stable ZunoTube order. Retain any valid saved order
+        // between the feed, subscriptions and playlists, but keep YouTube Trends first.
+        tabsList.add(Tab.Type.DEFAULT_KIOSK.getTab());
         for (final Tab tab : tabsManager.getTabs()) {
             final Tab.Type type = Tab.typeFrom(tab.getTabId());
-            if (type == Tab.Type.DEFAULT_KIOSK || type == Tab.Type.FEED
-                    || type == Tab.Type.SUBSCRIPTIONS || type == Tab.Type.BOOKMARKS) {
+            if ((type == Tab.Type.FEED || type == Tab.Type.SUBSCRIPTIONS
+                    || type == Tab.Type.BOOKMARKS) && !tabsList.contains(tab)) {
                 tabsList.add(tab);
             }
-        }
-
-        // Keep the four main destinations available even when an older saved tab layout
-        // omitted one of them. The default YouTube kiosk is always the first Explore tab.
-        if (!tabsList.contains(Tab.Type.DEFAULT_KIOSK.getTab())) {
-            tabsList.add(0, Tab.Type.DEFAULT_KIOSK.getTab());
         }
         if (!tabsList.contains(Tab.Type.FEED.getTab())) {
             tabsList.add(Tab.Type.FEED.getTab());
