@@ -175,6 +175,11 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         setupPlayerSeekOverlay();
     }
 
+    private int getZunoAccentColor() {
+        return AppCompatResources.getColorStateList(context, R.color.zuno_red)
+                .getDefaultColor();
+    }
+
     private void initViews() {
         setupSubtitleView();
 
@@ -182,8 +187,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 .setText(PlayerHelper.resizeTypeOf(context, binding.surfaceView.getResizeMode()));
 
         // Match the seek bar and buffering indicator to ZunoTube's turquoise accent.
-        final int zunoAccent = AppCompatResources.getColorStateList(
-                context, R.color.zuno_red).getDefaultColor();
+        final int zunoAccent = getZunoAccentColor();
         binding.playbackSeekBar.getThumb()
                 .setColorFilter(new PorterDuffColorFilter(zunoAccent, PorterDuff.Mode.SRC_IN));
         binding.playbackSeekBar.getProgressDrawable()
@@ -857,7 +861,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.playbackSeekBar.setEnabled(false);
         binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN));
+                .setColorFilter(new PorterDuffColorFilter(getZunoAccentColor(), PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setBackgroundColor(Color.BLACK);
         animate(binding.loadingPanel, true, 0);
