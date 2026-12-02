@@ -482,7 +482,7 @@
                     android:gravity="center"
                     android:minHeight="30dp"
                     android:text="-:--:--"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/zuno_silver"
                     tools:ignore="HardcodedText"
                     tools:text="1:06:29" />
 
@@ -504,7 +504,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="-:--:--"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/zuno_silver"
                     tools:ignore="HardcodedText"
                     tools:text="1:23:49" />
 
@@ -536,7 +536,7 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_fullscreen"
                     android:visibility="gone"
-                    app:tint="@color/white"
+                    app:tint="@color/zuno_silver"
                     tools:ignore="RtlHardcoded"
                     tools:visibility="visible" />
             </LinearLayout>
@@ -561,7 +561,7 @@
                 android:focusable="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_previous"
-                app:tint="@color/white" />
+                app:tint="@color/zuno_silver" />
 
 
             <androidx.appcompat.widget.AppCompatImageButton
@@ -587,7 +587,7 @@
                 android:focusable="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_next"
-                app:tint="@color/white" />
+                app:tint="@color/zuno_silver" />
 
         </LinearLayout>
 
