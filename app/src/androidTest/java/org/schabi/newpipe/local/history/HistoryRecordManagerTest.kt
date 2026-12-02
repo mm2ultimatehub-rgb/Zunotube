@@ -1,5 +1,7 @@
 package org.schabi.newpipe.local.history
 
+import android.content.Context
+import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -10,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.schabi.newpipe.R
 import org.schabi.newpipe.database.AppDatabase
 import org.schabi.newpipe.database.history.model.SearchHistoryEntry
 import org.schabi.newpipe.testUtil.TestDatabase
@@ -17,6 +20,7 @@ import org.schabi.newpipe.testUtil.TrampolineSchedulerRule
 
 class HistoryRecordManagerTest {
 
+    private lateinit var context: Context
     private lateinit var manager: HistoryRecordManager
     private lateinit var database: AppDatabase
 
@@ -25,12 +29,21 @@ class HistoryRecordManagerTest {
 
     @Before
     fun setup() {
+        context = ApplicationProvider.getApplicationContext()
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean("zuno_private_mode_enabled", false)
+            .putBoolean(context.getString(R.string.enable_search_history_key), true)
+            .commit()
         database = TestDatabase.createReplacingNewPipeDatabase()
-        manager = HistoryRecordManager(ApplicationProvider.getApplicationContext())
+        manager = HistoryRecordManager(context)
     }
 
     @After
     fun cleanUp() {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .remove("zuno_private_mode_enabled")
+            .remove(context.getString(R.string.enable_search_history_key))
+            .commit()
         database.close()
     }
 
@@ -122,6 +135,38 @@ class HistoryRecordManagerTest {
             RELATED_SEARCHES_ENTRIES[5].search, // AA
             RELATED_SEARCHES_ENTRIES[2].search // BA
         )
+    }
+
+    @Test
+    fun getRelatedSearches_privateModeHidesStoredSearchesWithoutDeletingThem() {
+        insertShuffledRelatedSearches(RELATED_SEARCHES_ENTRIES)
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean("zuno_private_mode_enabled", true)
+            .commit()
+
+        assertThat(manager.getRelatedSearches("", 6, 4).blockingFirst()).isEmpty()
+        assertThat(database.searchHistoryDAO().getAll().blockingFirst())
+            .hasSize(RELATED_SEARCHES_ENTRIES.size)
+    }
+
+    @Test
+    fun getRelatedSearches_disabledSearchHistoryReturnsEmpty() {
+        insertShuffledRelatedSearches(RELATED_SEARCHES_ENTRIES)
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean(context.getString(R.string.enable_search_history_key), false)
+            .commit()
+
+        assertThat(manager.getRelatedSearches("", 6, 4).blockingFirst()).isEmpty()
+    }
+
+    @Test
+    fun onSearched_privateModeDoesNotPersistNewQueries() {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean("zuno_private_mode_enabled", true)
+            .commit()
+
+        manager.onSearched(0, "Private query").test().await().assertNoValues()
+        assertThat(database.searchHistoryDAO().getAll().blockingFirst()).isEmpty()
     }
 
     @Test
