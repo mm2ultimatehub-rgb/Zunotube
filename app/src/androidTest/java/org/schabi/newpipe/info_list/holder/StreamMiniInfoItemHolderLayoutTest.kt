@@ -4,6 +4,7 @@
 
 package org.schabi.newpipe.info_list.holder
 
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,7 +21,8 @@ class StreamMiniInfoItemHolderLayoutTest {
 
     @Test
     fun streamItemLayoutsIncludeTheProgressViewUsedByTheirHolder() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = ContextThemeWrapper(appContext, R.style.DarkTheme)
         val inflater = LayoutInflater.from(context)
         val layoutIds = listOf(
             R.layout.list_stream_mini_item,
