@@ -51,9 +51,31 @@ class ZunoBrandingAndLanguageTest {
     }
 
     @Test
-    fun androidTvBannerUsesTheZunoTubeAsset() {
+    fun androidTvBannerUsesTheZunoTubeVectorAsset() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertNotNull(context.getDrawable(R.mipmap.zunotube_tv_banner))
+        val banner = requireNotNull(context.getDrawable(R.drawable.zunotube_tv_banner))
+        val bitmap = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888)
+
+        banner.setBounds(0, 0, bitmap.width, bitmap.height)
+        banner.draw(Canvas(bitmap))
+
+        var turquoisePixels = 0
+        for (y in 0 until bitmap.height) {
+            for (x in 0 until bitmap.width) {
+                val pixel = bitmap.getPixel(x, y)
+                if (Color.red(pixel) > 60 && Color.green(pixel) > 150 &&
+                    Color.blue(pixel) > 150
+                ) {
+                    turquoisePixels++
+                }
+            }
+        }
+
+        assertTrue(
+            "The Android TV banner must show ZunoTube's turquoise branding",
+            turquoisePixels > 250
+        )
+        bitmap.recycle()
     }
 
     @Test
