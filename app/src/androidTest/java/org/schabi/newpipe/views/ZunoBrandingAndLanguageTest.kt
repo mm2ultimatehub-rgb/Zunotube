@@ -95,7 +95,10 @@ class ZunoBrandingAndLanguageTest {
         ).forEach { code ->
             assertTrue("Missing app language option: $code", code in selectableCodes)
         }
-        assertEquals("App language codes must not contain duplicates",
-            codes.size, selectableCodes.size)
+        assertEquals(
+            "App language codes must not contain duplicates",
+            codes.size,
+            selectableCodes.size
+        )
     }
 }
