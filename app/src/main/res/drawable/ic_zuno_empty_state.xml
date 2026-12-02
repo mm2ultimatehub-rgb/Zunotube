@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,13h40a4,4 0,0 1,4 4v26a4,4 0,0 1,-4 4H12a4,4 0,0 1,-4 -4V17a4,4 0,0 1,4 -4z"
+        android:strokeColor="@color/zuno_red"
+        android:strokeWidth="2.5" />
+
+    <path
+        android:fillColor="@color/zuno_red"
+        android:pathData="M27,21L42,32L27,43z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M18,53h28"
+        android:strokeColor="@color/zuno_silver"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+</vector>
