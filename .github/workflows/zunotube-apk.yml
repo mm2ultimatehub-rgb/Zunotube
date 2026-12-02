@@ -23,6 +23,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
 
       - name: Set up Java 21
         uses: actions/setup-java@v5
@@ -167,21 +168,27 @@ jobs:
           RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
           RELEASE_TARGET_SHA: ${{ github.sha }}
         run: |
+          PREVIOUS_TAG="$(git tag --merged "${RELEASE_TARGET_SHA}^" --list 'v*' --sort=-version:refname | head -n 1)"
+          if [ -n "$PREVIOUS_TAG" ]; then
+            CHANGELOG="$(git log --no-merges --pretty=format:'- %s' "${PREVIOUS_TAG}..${RELEASE_TARGET_SHA}")"
+          else
+            CHANGELOG="$(git log --no-merges -n 20 --pretty=format:'- %s' "$RELEASE_TARGET_SHA")"
+          fi
+          if [ -z "$CHANGELOG" ]; then
+            CHANGELOG="- No additional source commits since the previous release."
+          fi
+
           gh release create "$RELEASE_TAG" "$APK_FILE" "$SHA_FILE" \
             --target "$RELEASE_TARGET_SHA" \
             --title "ZunoTube $RELEASE_VERSION" \
             --latest \
             --notes "ZunoTube Android release.
 
-          Changes:
-          - Simplified the app to a focused YouTube-only browsing experience.
-          - Unified the dark graphite, metallic-red and silver visual palette.
-          - Improved offline player attachment and protected other active tracks during handoff.
-          - Prevented duplicate update-check work and validate release APK assets before caching results.
-          - Removed the obsolete unsigned APK release workflow; releases now use the signed pipeline only.
+          Changes since ${PREVIOUS_TAG:-project start}:
+          $CHANGELOG
 
           Version: $RELEASE_VERSION
           Version Code: $RELEASE_VERSION_CODE
           Package: com.mm2ultimatehub.zunotube
 
-          Signed with the persistent ZunoTube release key. Updates are compatible with previous ZunoTube releases signed with this same key."
+          APK signature is verified against the persistent ZunoTube release key. Updates remain compatible with releases signed with the same key."
