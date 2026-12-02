@@ -282,8 +282,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             tabLayout.setElevation(0f);
         }
 
-        @ColorInt final int accentColor = ThemeHelper.resolveColorFromAttr(
-                requireContext(), android.R.attr.colorAccent);
+        @ColorInt final int accentColor = requireContext().getColor(R.color.zuno_red);
         @ColorInt final int mutedColor = requireContext().getColor(R.color.zuno_muted);
         @ColorInt final int textColor = requireContext().getColor(R.color.zuno_text);
         @ColorInt final int bottomSelectedColor =
