@@ -22,31 +22,33 @@
 
     <LinearLayout
         android:id="@+id/empty_state_view"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
+        android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="90dp"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="24dp"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <org.schabi.newpipe.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="10dp"
-            android:fontFamily="monospace"
-            android:text="(ಠ_ಠ)"
-            android:textSize="35sp"
-            tools:ignore="HardcodedText,UnusedAttribute" />
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginBottom="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_zuno_empty_state" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/empty_state_message"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
             android:text="@string/empty_view_no_videos"
-            android:textSize="24sp" />
+            android:textColor="@color/zuno_muted"
+            android:textSize="16sp" />
 
     </LinearLayout>
 
