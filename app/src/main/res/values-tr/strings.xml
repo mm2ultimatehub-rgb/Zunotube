@@ -844,4 +844,6 @@
     <string name="offline_player_title">Çevrimdışı video</string>
     <string name="offline_playing_audio">Çevrimdışı ses çalıyor</string>
     <string name="download_thumbnail_description">İndirilen medya küçük resmi</string>
+    <string name="zuno_private_mode_title">Gizli izleme modu</string>
+    <string name="zuno_private_mode_summary">Etkin olduğunda yeni izleme geçmişi, oynatma konumları ve arama sorguları kaydedilmez; yerel arama önerileri gizlenir.</string>
 </resources>
