@@ -167,9 +167,10 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(toolbarLayoutBinding.toolbar);
         final ActionBar zunoActionBar = getSupportActionBar();
         if (zunoActionBar != null) {
-            // The toolbar logo appeared as a blank white circle on some devices.
-            zunoActionBar.setDisplayShowHomeEnabled(false);
-            zunoActionBar.setDisplayUseLogoEnabled(false);
+            // Use the updated turquoise waveform mark beside the ZunoTube name.
+            zunoActionBar.setDisplayShowHomeEnabled(true);
+            zunoActionBar.setLogo(R.drawable.ic_zunotube_foreground);
+            zunoActionBar.setDisplayUseLogoEnabled(true);
             zunoActionBar.setTitle(R.string.app_name);
         }
         try {
