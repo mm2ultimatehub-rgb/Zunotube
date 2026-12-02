@@ -21,6 +21,7 @@
     <string name="subscribed_button_title">Abunə olundu</string>
     <string name="channel_unsubscribed">Kanal abunəliyi ləğv edildi</string>
     <string name="show_info">Məlumat göstər</string>
+    <string name="zuno_trending">Trendlər</string>
     <string name="tab_subscriptions">Abunəliklər</string>
     <string name="tab_bookmarks">Əlfəcinlənmiş Pleylistlər</string>
     <string name="fragment_feed_title">Yeniliklər</string>
