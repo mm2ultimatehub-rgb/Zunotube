@@ -29,7 +29,10 @@ class ZunoPresentationLayoutTest {
 
         listOf(
             R.layout.list_empty_view,
-            R.layout.list_empty_view_subscriptions
+            R.layout.list_empty_view_subscriptions,
+            R.layout.fragment_subscription,
+            R.layout.fragment_playlist,
+            R.layout.fragment_empty
         ).forEach { layoutId ->
             val root = inflater.inflate(layoutId, null, false)
             val icon = root.findViewById<ImageView>(R.id.empty_state_icon)
