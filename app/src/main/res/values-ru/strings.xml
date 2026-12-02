@@ -860,4 +860,6 @@
     <string name="api23_requirement_dialog_title">NewPipe прекращает поддержку Android 5</string>
     <string name="api23_requirement_dialog_message">К сожалению, NewPipe зависит от нескольких библиотек, которые прекратили поддерживать Android 5.0 и 5.1. Таким образом, к сожалению следующий выпуск NewPipe будет работать только на устройствах с Android 6 или выше. Подробности в посте в блоге.</string>
     <string name="api23_requirement_dialog_blogpost">Пост в блоге</string>
+    <string name="zuno_private_mode_title">Режим приватного просмотра</string>
+    <string name="zuno_private_mode_summary">При включении новые просмотры, позиции воспроизведения и поисковые запросы не сохраняются; локальные подсказки поиска скрываются.</string>
 </resources>
