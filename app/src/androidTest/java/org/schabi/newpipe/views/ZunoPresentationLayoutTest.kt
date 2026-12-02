@@ -34,8 +34,14 @@ class ZunoPresentationLayoutTest {
             val root = inflater.inflate(layoutId, null, false)
             val icon = root.findViewById<ImageView>(R.id.empty_state_icon)
 
-            assertNotNull("Layout $layoutId must provide a branded empty-state icon", icon)
-            assertNotNull("Layout $layoutId must render the empty-state icon", icon.drawable)
+            assertNotNull(
+                "Layout $layoutId must provide a branded empty-state icon",
+                icon
+            )
+            assertNotNull(
+                "Layout $layoutId must render the empty-state icon",
+                icon.drawable
+            )
         }
     }
 
@@ -59,8 +65,17 @@ class ZunoPresentationLayoutTest {
         val more = card.findViewById<View>(R.id.item_more)
         val title = card.findViewById<View>(R.id.item_name)
 
-        assertTrue("The download icon must stay on the RTL start side", icon.left > more.left)
-        assertTrue("The title must stay between the icon and overflow action", title.left >= more.right)
-        assertTrue("The title must not overlap the download icon", title.right <= icon.left)
+        assertTrue(
+            "The download icon must stay on the RTL start side",
+            icon.left > more.left
+        )
+        assertTrue(
+            "The title must stay between the icon and overflow action",
+            title.left >= more.right
+        )
+        assertTrue(
+            "The title must not overlap the download icon",
+            title.right <= icon.left
+        )
     }
 }
