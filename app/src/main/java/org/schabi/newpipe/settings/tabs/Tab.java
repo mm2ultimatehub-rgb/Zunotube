@@ -268,7 +268,7 @@ public abstract class Tab {
 
         @Override
         public String getTabName(final Context context) {
-            return context.getString(R.string.tab_bookmarks);
+            return context.getString(R.string.tab_bookmarks_short);
         }
 
         @DrawableRes
@@ -497,7 +497,7 @@ public abstract class Tab {
         @DrawableRes
         @Override
         public int getTabIconRes(final Context context) {
-            return KioskTranslator.getKioskIcon(getDefaultKioskId(context));
+            return R.drawable.ic_trending_up;
         }
 
         @Override
