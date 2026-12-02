@@ -43,6 +43,7 @@ class StreamMiniInfoItemHolderLayoutTest {
             )
         }
     }
+
     @Test
     fun gridThumbnailsStayInsideCardsOnCompactPhoneWidths() {
         val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -61,12 +62,18 @@ class StreamMiniInfoItemHolderLayoutTest {
             root.layout(0, 0, root.measuredWidth, root.measuredHeight)
 
             val thumbnail = root.findViewById<View>(R.id.itemThumbnailView)
-            assertTrue("Thumbnail must have a measured width at ${screenWidthDp}dp",
-                thumbnail.width > 0)
-            assertTrue("Thumbnail must have a measured height at ${screenWidthDp}dp",
-                thumbnail.height > 0)
-            assertTrue("Thumbnail must fit inside the card at ${screenWidthDp}dp",
-                thumbnail.right <= root.width - root.paddingRight)
+            assertTrue(
+                "Thumbnail must have a measured width at ${screenWidthDp}dp",
+                thumbnail.width > 0
+            )
+            assertTrue(
+                "Thumbnail must have a measured height at ${screenWidthDp}dp",
+                thumbnail.height > 0
+            )
+            assertTrue(
+                "Thumbnail must fit inside the card at ${screenWidthDp}dp",
+                thumbnail.right <= root.width - root.paddingRight
+            )
         }
     }
 
@@ -85,8 +92,11 @@ class StreamMiniInfoItemHolderLayoutTest {
             val root = inflater.inflate(layoutId, null, false)
             val metadata = root.findViewById<TextView>(R.id.itemAdditionalDetails)
             assertNotNull("Layout $layoutId must provide stream metadata", metadata)
-            assertEquals("Layout $layoutId must use the muted brand color",
-                expectedColor, metadata.currentTextColor)
+            assertEquals(
+                "Layout $layoutId must use the muted brand color",
+                expectedColor,
+                metadata.currentTextColor
+            )
         }
     }
 }
