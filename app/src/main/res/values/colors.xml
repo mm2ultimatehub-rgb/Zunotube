@@ -11,6 +11,7 @@
     <color name="zuno_text">#F3F4F6</color>
     <color name="zuno_muted">#9299A5</color>
     <color name="zuno_panel">#12151B</color>
+    <color name="zuno_player_overlay">#72090A0D</color>
     <color name="zuno_border">#FF2A2E38</color>
 
     <color name="placeholder_background">#999999</color>
