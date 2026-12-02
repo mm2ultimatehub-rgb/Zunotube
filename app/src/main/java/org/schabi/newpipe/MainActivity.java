@@ -86,6 +86,7 @@ import org.schabi.newpipe.util.StateSaver;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.views.FocusOverlayView;
+import org.schabi.newpipe.views.ZunoWaveSplashView;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -159,7 +160,31 @@ public class MainActivity extends AppCompatActivity {
         drawerHeaderBinding = DrawerHeaderBinding.bind(drawerLayoutBinding.navigation
                 .getHeaderView(0));
         toolbarLayoutBinding = mainBinding.toolbarLayout;
-        setContentView(mainBinding.getRoot());
+        final View mainContent = mainBinding.getRoot();
+        final Intent launchIntent = getIntent();
+        final boolean isLauncherStart = savedInstanceState == null
+                && launchIntent != null
+                && Intent.ACTION_MAIN.equals(launchIntent.getAction())
+                && (launchIntent.hasCategory(Intent.CATEGORY_LAUNCHER)
+                || launchIntent.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER));
+        if (isLauncherStart) {
+            final FrameLayout startupContainer = new FrameLayout(this);
+            startupContainer.addView(mainContent, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            final ZunoWaveSplashView waveSplashView = new ZunoWaveSplashView(this);
+            startupContainer.addView(waveSplashView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            setContentView(startupContainer);
+            waveSplashView.postDelayed(() -> waveSplashView.animate()
+                    .alpha(0f)
+                    .setDuration(280L)
+                    .withEndAction(() -> startupContainer.removeView(waveSplashView))
+                    .start(), 920L);
+        } else {
+            setContentView(mainContent);
+        }
 
         if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
             initFragments();
