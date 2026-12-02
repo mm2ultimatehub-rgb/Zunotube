@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,6 +48,12 @@ class ZunoBrandingAndLanguageTest {
             turquoisePixels > 80
         )
         bitmap.recycle()
+    }
+
+    @Test
+    fun androidTvBannerUsesTheZunoTubeAsset() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertNotNull(context.getDrawable(R.mipmap.zunotube_tv_banner))
     }
 
     @Test
