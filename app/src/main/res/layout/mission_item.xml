@@ -66,11 +66,11 @@
             android:layout_height="72dp"
             android:layout_below="@id/item_title_line"
             android:layout_centerHorizontal="true"
-            android:contentDescription="TODO"
+            android:contentDescription="@string/downloads"
             android:gravity="center"
             android:padding="10dp"
             android:scaleType="fitXY"
-            app:tint="?attr/actionColor" />
+            app:tint="@color/zuno_silver" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/item_name"
@@ -107,8 +107,8 @@
             android:padding="6dp"
             android:singleLine="true"
             android:text=""
-            android:textColor="@color/white"
-            android:textSize="12sp" />
+            android:textColor="@color/zuno_muted"
+            android:textSize="11sp" />
 
     </RelativeLayout>
 
