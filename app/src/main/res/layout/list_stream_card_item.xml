@@ -13,6 +13,7 @@
     android:background="@drawable/zuno_video_card_background"
     android:foreground="?attr/selectableItemBackground"
     android:clipToOutline="true"
+    android:elevation="2dp"
     android:clickable="true"
     android:focusable="true">
 
@@ -60,6 +61,8 @@
         android:layout_marginTop="@dimen/margin_small"
         android:textAppearance="?textAppearanceListItem"
         android:textColor="@color/zuno_text"
+        android:textStyle="bold"
+        android:includeFontPadding="false"
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@id/itemThumbnailView"
         app:layout_constraintTop_toBottomOf="@id/itemThumbnailView"
