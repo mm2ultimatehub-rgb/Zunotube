@@ -11,25 +11,19 @@
         android:pivotY="256">
         <!-- Metallic-red ring silhouette -->
         <path
-            android:fillColor="#8F0710"
+            android:fillColor="#075B61"
             android:pathData="M256,66 C361,66 446,151 446,256 C446,361 361,446 256,446 C151,446 66,361 66,256 C66,151 151,66 256,66 Z"/>
         <path
-            android:fillColor="#E50914"
+            android:fillColor="#19CFCB"
             android:pathData="M256,74 C357,74 438,155 438,256 C438,357 357,438 256,438 C155,438 74,357 74,256 C74,155 155,74 256,74 Z"/>
         <path
-            android:fillColor="#151013"
+            android:fillColor="#10191B"
             android:pathData="M256,116 C333,116 396,179 396,256 C396,333 333,396 256,396 C179,396 116,333 116,256 C116,179 179,116 256,116 Z"/>
         <path
-            android:strokeColor="#FF7077"
+            android:strokeColor="#8BFFF7"
             android:strokeWidth="4"
             android:fillColor="#00000000"
             android:pathData="M256,80 C353,80 432,159 432,256"/>
-        <!-- Glass play mark -->
-        <path
-            android:fillColor="#D8DCE2"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="5"
-            android:pathData="M226,174 L356,256 L226,338 Z"/>
         <!-- Dark bevel under the flowing silver wave -->
         <path
             android:fillColor="#00000000"
@@ -41,7 +35,7 @@
         <!-- Liquid silver waveform -->
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#D8DCE2"
+            android:strokeColor="#D8F5F3"
             android:strokeWidth="27"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
