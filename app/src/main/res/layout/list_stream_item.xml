@@ -89,6 +89,7 @@
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:textSize="11sp"
         android:includeFontPadding="false"
+        android:textColor="@color/zuno_muted"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/itemVideoTitleView"
         app:layout_constraintStart_toStartOf="@+id/itemVideoTitleView"

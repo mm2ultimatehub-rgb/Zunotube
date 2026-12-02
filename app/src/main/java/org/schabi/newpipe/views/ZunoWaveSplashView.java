@@ -98,6 +98,7 @@ public final class ZunoWaveSplashView extends View {
 
         drawLogo(canvas, width, height);
         drawBrandName(canvas, width, height);
+        drawEqualizer(canvas, width, height * 0.79f);
 
         final float baseline = height * 0.68f;
         drawWave(canvas, width, baseline, 15f * density, 0.65f, 0f,
@@ -115,10 +116,14 @@ public final class ZunoWaveSplashView extends View {
         final float centerY = height * 0.37f;
         final float radius = 54f * density;
 
+        final float pulse = (float) ((Math.sin(phase * Math.PI * 2.0) + 1.0) * 0.5);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1f * density);
-        paint.setColor(Color.argb(36, 163, 240, 240));
-        canvas.drawCircle(centerX, centerY, radius + 8f * density, paint);
+        paint.setColor(Color.argb(30 + (int) (34 * pulse), 163, 240, 240));
+        canvas.drawCircle(centerX, centerY, radius + (8f + 5f * pulse) * density, paint);
+        paint.setStrokeWidth(1.5f * density);
+        paint.setColor(Color.argb(24 + (int) (30 * (1f - pulse)), 216, 245, 243));
+        canvas.drawCircle(centerX, centerY, radius + (16f + 4f * (1f - pulse)) * density, paint);
         paint.setStyle(Paint.Style.FILL);
 
         if (logo != null) {
@@ -141,6 +146,32 @@ public final class ZunoWaveSplashView extends View {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setColor(Color.rgb(230, 242, 242));
         canvas.drawText("ZunoTube", width * 0.5f, height * 0.37f + 83f * density, paint);
+    }
+
+    private void drawEqualizer(final Canvas canvas, final float width, final float baseline) {
+        final int barCount = 21;
+        final float barWidth = 3.5f * density;
+        final float barGap = 5f * density;
+        final float totalWidth = (barCount * barWidth) + ((barCount - 1) * barGap);
+        final float startX = (width - totalWidth) * 0.5f;
+
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < barCount; i++) {
+            final float centerDistance = Math.abs((i - (barCount - 1) * 0.5f)
+                    / ((barCount - 1) * 0.5f));
+            final float envelope = 0.28f + (0.72f * (1f - centerDistance));
+            final double angle = (phase * Math.PI * 2.0 * 1.35) + (i * 0.48);
+            final float wave = (float) ((Math.sin(angle) + 1.0) * 0.5);
+            final float barHeight = (3f + (21f * envelope * wave)) * density;
+            final float left = startX + i * (barWidth + barGap);
+            final float top = baseline - (barHeight * 0.5f);
+            final float alpha = 90f + (130f * envelope * wave);
+            paint.setColor(Color.argb((int) alpha, Color.red(ACCENT_COLOR),
+                    Color.green(ACCENT_COLOR), Color.blue(ACCENT_COLOR)));
+            canvas.drawRoundRect(left, top, left + barWidth, top + barHeight,
+                    barWidth * 0.5f, barWidth * 0.5f, paint);
+        }
     }
 
     private void drawWave(final Canvas canvas,

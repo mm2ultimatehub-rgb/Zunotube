@@ -91,6 +91,7 @@
         android:ellipsize="end"
         android:lines="1"
         android:includeFontPadding="false"
+        android:textColor="@color/zuno_muted"
         android:textAppearance="?android:textAppearanceSmall"
         app:layout_constraintBottom_toBottomOf="@id/itemUploaderView"
         app:layout_constraintEnd_toEndOf="@+id/itemVideoTitleView"
