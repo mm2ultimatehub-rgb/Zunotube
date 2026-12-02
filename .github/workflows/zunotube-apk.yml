@@ -168,7 +168,7 @@ jobs:
           RELEASE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
           RELEASE_TARGET_SHA: ${{ github.sha }}
         run: |
-          PREVIOUS_TAG="$(git tag --merged "${RELEASE_TARGET_SHA}^" --list 'v*' --sort=-version:refname | head -n 1)"
+          PREVIOUS_TAG="$(git tag --merged "$RELEASE_TARGET_SHA" --list 'v*' --sort=-version:refname | grep -Fvx "$RELEASE_TAG" | head -n 1)"
           if [ -n "$PREVIOUS_TAG" ]; then
             CHANGELOG="$(git log --no-merges --pretty=format:'- %s' "${PREVIOUS_TAG}..${RELEASE_TARGET_SHA}")"
           else
