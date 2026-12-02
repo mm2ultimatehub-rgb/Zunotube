@@ -844,4 +844,6 @@
     <string name="offline_player_title">Oflayn video</string>
     <string name="offline_playing_audio">Oflayn audio səsləndirilir</string>
     <string name="download_thumbnail_description">Yüklənmiş medianın kiçik şəkli</string>
+    <string name="zuno_private_mode_title">Gizli baxış rejimi</string>
+    <string name="zuno_private_mode_summary">Aktiv olduqda yeni izləmə tarixçəsi, oxutma mövqeləri və axtarış sorğuları saxlanmır; yerli axtarış təklifləri gizlədilir.</string>
 </resources>

@@ -210,11 +210,16 @@ class HistoryRecordManager(context: Context) {
         similarQueryLimit: Int,
         uniqueQueryLimit: Int
     ): Flowable<MutableList<String>> {
-        return if (query.isNotEmpty()) {
+        if (!isSearchHistoryEnabled) {
+            return Flowable.just(mutableListOf())
+        }
+
+        val suggestions = if (query.isNotEmpty()) {
             searchHistoryTable.getSimilarEntries(query, similarQueryLimit)
         } else {
             searchHistoryTable.getUniqueEntries(uniqueQueryLimit)
         }
+        return suggestions.subscribeOn(Schedulers.io())
     }
 
     // ///////////////////////////////////////////////////////

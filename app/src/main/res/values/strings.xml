@@ -21,7 +21,7 @@
     <string name="search_with_service_name_and_filter">Search %1$s (%2$s)</string>
     <string name="settings">Settings</string>
     <string name="zuno_private_mode_title">Private viewing mode</string>
-    <string name="zuno_private_mode_summary">Do not save watched videos, playback positions or search queries while this is enabled</string>
+    <string name="zuno_private_mode_summary">Do not save new watch history, playback positions or search queries while enabled. Hide local search suggestions.</string>
     <string name="did_you_mean">Did you mean \"%1$s\"?</string>
     <string name="search_showing_result_for">Showing results for: %s</string>
     <string name="share_dialog_title">Share with</string>
