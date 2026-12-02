@@ -40,7 +40,10 @@ class ZunoFeedAndMiniRowLayoutTest {
         val emptyStateCenter = emptyState.top + emptyState.height / 2f
         val screenCenter = root.height / 2f
 
-        assertTrue("The feed empty state must fill the available width", emptyState.width == root.width)
+        assertTrue(
+            "The feed empty state must fill the available width",
+            emptyState.width == root.width
+        )
         assertTrue(
             "The feed empty state must be vertically centered",
             abs(emptyStateCenter - screenCenter) <= 2f
@@ -99,13 +102,31 @@ class ZunoFeedAndMiniRowLayoutTest {
             assertTrue("Duration must stay inside its thumbnail", duration.right <= thumbnail.right)
 
             if (direction == View.LAYOUT_DIRECTION_RTL) {
-                assertTrue("RTL title must not overlap the thumbnail", title.right <= thumbnail.left)
-                assertTrue("RTL uploader must not overlap the thumbnail", uploader.right <= thumbnail.left)
-                assertTrue("RTL details must not overlap the thumbnail", details.right <= thumbnail.left)
+                assertTrue(
+                    "RTL title must not overlap the thumbnail",
+                    title.right <= thumbnail.left
+                )
+                assertTrue(
+                    "RTL uploader must not overlap the thumbnail",
+                    uploader.right <= thumbnail.left
+                )
+                assertTrue(
+                    "RTL details must not overlap the thumbnail",
+                    details.right <= thumbnail.left
+                )
             } else {
-                assertTrue("LTR title must not overlap the thumbnail", title.left >= thumbnail.right)
-                assertTrue("LTR uploader must not overlap the thumbnail", uploader.left >= thumbnail.right)
-                assertTrue("LTR details must not overlap the thumbnail", details.left >= thumbnail.right)
+                assertTrue(
+                    "LTR title must not overlap the thumbnail",
+                    title.left >= thumbnail.right
+                )
+                assertTrue(
+                    "LTR uploader must not overlap the thumbnail",
+                    uploader.left >= thumbnail.right
+                )
+                assertTrue(
+                    "LTR details must not overlap the thumbnail",
+                    details.left >= thumbnail.right
+                )
             }
         }
     }
