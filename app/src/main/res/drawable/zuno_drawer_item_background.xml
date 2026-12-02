@@ -2,9 +2,9 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
         <shape>
-            <solid android:color="#26E50914" />
+            <solid android:color="#2619CFCB" />
             <corners android:radius="14dp" />
-            <stroke android:width="1dp" android:color="#66E50914" />
+            <stroke android:width="1dp" android:color="#6619CFCB" />
         </shape>
     </item>
     <item>
