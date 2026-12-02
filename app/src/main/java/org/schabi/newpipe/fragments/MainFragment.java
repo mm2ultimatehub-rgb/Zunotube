@@ -198,14 +198,24 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabsList.clear();
         for (final Tab tab : tabsManager.getTabs()) {
             final Tab.Type type = Tab.typeFrom(tab.getTabId());
-            if (type != null && type != Tab.Type.DEFAULT_KIOSK
-                    && type != Tab.Type.KIOSK && type != Tab.Type.BLANK) {
+            if (type == Tab.Type.DEFAULT_KIOSK || type == Tab.Type.FEED
+                    || type == Tab.Type.SUBSCRIPTIONS || type == Tab.Type.BOOKMARKS) {
                 tabsList.add(tab);
             }
         }
-        if (tabsList.isEmpty()) {
+
+        // Keep the four main destinations available even when an older saved tab layout
+        // omitted one of them. The default YouTube kiosk is always the first Explore tab.
+        if (!tabsList.contains(Tab.Type.DEFAULT_KIOSK.getTab())) {
+            tabsList.add(0, Tab.Type.DEFAULT_KIOSK.getTab());
+        }
+        if (!tabsList.contains(Tab.Type.FEED.getTab())) {
             tabsList.add(Tab.Type.FEED.getTab());
+        }
+        if (!tabsList.contains(Tab.Type.SUBSCRIPTIONS.getTab())) {
             tabsList.add(Tab.Type.SUBSCRIPTIONS.getTab());
+        }
+        if (!tabsList.contains(Tab.Type.BOOKMARKS.getTab())) {
             tabsList.add(Tab.Type.BOOKMARKS.getTab());
         }
 
