@@ -122,6 +122,7 @@
     <string name="channel_unsubscribed">Kanal aboneliğinden çıkıldı</string>
     <string name="subscription_change_failed">Abonelik değiştirilemedi</string>
     <string name="subscription_update_failed">Abonelik güncellenemedi</string>
+    <string name="zuno_trending">Trendler</string>
     <string name="tab_subscriptions">Abonelikler</string>
     <string name="fragment_feed_title">Yenilikler</string>
     <string name="enable_search_history_title">Arama geçmişi</string>
