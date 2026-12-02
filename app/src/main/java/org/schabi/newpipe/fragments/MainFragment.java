@@ -286,18 +286,28 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
                 requireContext(), android.R.attr.colorAccent);
         @ColorInt final int mutedColor = requireContext().getColor(R.color.zuno_muted);
         @ColorInt final int textColor = requireContext().getColor(R.color.zuno_text);
+        @ColorInt final int bottomSelectedColor =
+                requireContext().getColor(R.color.zuno_background);
+        final int selectedIconColor = bottom ? bottomSelectedColor : accentColor;
+        final int selectedTextColor = bottom ? bottomSelectedColor : textColor;
         final int[][] navigationStates = new int[][]{
                 new int[]{android.R.attr.state_selected},
                 new int[]{}
         };
         final ColorStateList navigationTint = new ColorStateList(
-                navigationStates, new int[]{accentColor, mutedColor});
+                navigationStates, new int[]{selectedIconColor, mutedColor});
         final ColorStateList navigationText = new ColorStateList(
-                navigationStates, new int[]{textColor, mutedColor});
+                navigationStates, new int[]{selectedTextColor, mutedColor});
         tabLayout.setTabRippleColor(ColorStateList.valueOf(accentColor).withAlpha(28));
         tabLayout.setTabIconTint(navigationTint);
         tabLayout.setTabTextColors(navigationText);
-        tabLayout.setSelectedTabIndicatorColor(accentColor);
+        if (bottom) {
+            // Restore the gradient pill after a possible switch from the top tab layout.
+            tabLayout.setSelectedTabIndicator(requireContext()
+                    .getDrawable(R.drawable.zuno_tab_indicator));
+        } else {
+            tabLayout.setSelectedTabIndicatorColor(accentColor);
+        }
     }
 
     @Override
