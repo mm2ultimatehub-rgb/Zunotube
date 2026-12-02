@@ -12,9 +12,10 @@
     android:background="@drawable/zuno_video_card_background"
     android:foreground="?attr/selectableItemBackground"
     android:clipToOutline="true"
+    android:elevation="2dp"
     android:clickable="true"
     android:focusable="true"
-    android:padding="8dp">
+    android:padding="9dp">
 
     <ImageView
         android:id="@+id/itemThumbnailView"
