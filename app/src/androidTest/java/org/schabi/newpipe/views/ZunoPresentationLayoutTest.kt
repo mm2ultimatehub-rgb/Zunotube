@@ -4,6 +4,7 @@
 
 package org.schabi.newpipe.views
 
+import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +12,7 @@ import android.widget.ImageView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import java.util.Locale
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,17 +53,27 @@ class ZunoPresentationLayoutTest {
     @Test
     fun downloadCardActionsStayInLogicalOrderForRtl() {
         val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val context = ContextThemeWrapper(appContext, R.style.DarkTheme)
+        val arabicLocale = Locale.forLanguageTag("ar")
+        val rtlConfiguration = Configuration(appContext.resources.configuration).apply {
+            setLocale(arabicLocale)
+            setLayoutDirection(arabicLocale)
+        }
+        val rtlContext = appContext.createConfigurationContext(rtlConfiguration)
+        val context = ContextThemeWrapper(rtlContext, R.style.DarkTheme)
         val root = LayoutInflater.from(context).inflate(R.layout.mission_item_linear, null, false)
         val density = context.resources.displayMetrics.density
 
-        root.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val width = (360f * density).toInt()
         root.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+
+        assertTrue(
+            "The Arabic test context must resolve to RTL before layout",
+            root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
 
         val card = root.findViewById<View>(R.id.item_bkg)
         val icon = card.findViewById<View>(R.id.item_icon)
