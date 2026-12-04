@@ -12,12 +12,12 @@ import android.widget.ImageView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import java.util.Locale
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.schabi.newpipe.R
-import java.util.Locale
 
 @MediumTest
 @RunWith(AndroidJUnit4::class)
@@ -72,10 +72,14 @@ class ZunoPresentationLayoutTest {
         val icon = card.findViewById<View>(R.id.item_icon)
         val more = card.findViewById<View>(R.id.item_more)
 
-        assertTrue("The test context must inflate an RTL root", root.layoutDirection
-            == View.LAYOUT_DIRECTION_RTL)
-        assertTrue("The download card must inherit the RTL layout direction", card.layoutDirection
-            == View.LAYOUT_DIRECTION_RTL)
+        assertTrue(
+            "The test context must inflate an RTL root",
+            root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
+        assertTrue(
+            "The download card must inherit the RTL layout direction",
+            card.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
         val title = card.findViewById<View>(R.id.item_name)
 
         assertTrue(
