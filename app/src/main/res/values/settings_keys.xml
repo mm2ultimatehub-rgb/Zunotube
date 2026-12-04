@@ -1300,7 +1300,23 @@
         <item>zh-cn</item>
         <item>zh-hk</item>
         <item>zh-tw</item>
-    </string-array>
+    
+        <item>af</item>
+        <item>as</item>
+        <item>bar</item>
+        <item>bm</item>
+        <item>cnr</item>
+        <item>cy</item>
+        <item>en-GB</item>
+        <item>ht</item>
+        <item>kk</item>
+        <item>lmo</item>
+        <item>my</item>
+        <item>nap</item>
+        <item>si</item>
+        <item>sw</item>
+        <item>ug</item>
+</string-array>
     <string-array name="app_language_name">
         <item>@string/systems_language</item>
         <item>Basa Acèh</item>
@@ -1400,7 +1416,23 @@
         <item>简体中文</item>
         <item>繁體中文（廣東話）</item>
         <item>正體中文</item>
-    </string-array>
+    
+        <item>Afrikaans</item>
+        <item>অসমীয়া</item>
+        <item>Boarisch</item>
+        <item>Bamanankan</item>
+        <item>Crnogorski</item>
+        <item>Cymraeg</item>
+        <item>English (UK)</item>
+        <item>Kreyòl ayisyen</item>
+        <item>Қазақша</item>
+        <item>Lumbaart</item>
+        <item>မြန်မာ</item>
+        <item>Napulitano</item>
+        <item>සිංහල</item>
+        <item>Kiswahili</item>
+        <item>ئۇيغۇرچە</item>
+</string-array>
 
     <!-- Limit mobile data usage  -->
     <string name="limit_mobile_data_usage_key">limit_mobile_data_usage</string>

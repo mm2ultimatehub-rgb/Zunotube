@@ -33,6 +33,13 @@ public final class ZunoWaveSplashView extends View {
     private static final int ACCENT_COLOR = Color.rgb(163, 240, 240);
     private static final int SILVER_COLOR = Color.rgb(216, 245, 243);
 
+    private static final WaveStyle SOFT_WAVE =
+            new WaveStyle(0.65f, 0f, Color.argb(25, 163, 240, 240), 13f);
+    private static final WaveStyle ACCENT_WAVE =
+            new WaveStyle(1f, 0f, Color.argb(220, 163, 240, 240), 2.6f);
+    private static final WaveStyle SILVER_WAVE =
+            new WaveStyle(0.82f, 1.4f, Color.argb(150, 216, 245, 243), 1.5f);
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wavePath = new Path();
     private final Drawable logo;
@@ -101,14 +108,9 @@ public final class ZunoWaveSplashView extends View {
         drawEqualizer(canvas, width, height * 0.79f);
 
         final float baseline = height * 0.68f;
-        drawWave(canvas, width, baseline, 15f * density, 0.65f, 0f,
-                Color.argb(25, 163, 240, 240), 13f * density);
-        drawWave(canvas, width, baseline, 15f * density, 1f, 0f,
-                Color.argb(220, Color.red(ACCENT_COLOR), Color.green(ACCENT_COLOR),
-                        Color.blue(ACCENT_COLOR)), 2.6f * density);
-        drawWave(canvas, width, baseline + 10f * density, 9f * density, 0.82f, 1.4f,
-                Color.argb(150, Color.red(SILVER_COLOR), Color.green(SILVER_COLOR),
-                        Color.blue(SILVER_COLOR)), 1.5f * density);
+        drawWave(canvas, width, baseline, 15f * density, SOFT_WAVE);
+        drawWave(canvas, width, baseline, 15f * density, ACCENT_WAVE);
+        drawWave(canvas, width, baseline + 10f * density, 9f * density, SILVER_WAVE);
     }
 
     private void drawLogo(final Canvas canvas, final float width, final float height) {
@@ -178,10 +180,7 @@ public final class ZunoWaveSplashView extends View {
                           final float width,
                           final float baseline,
                           final float amplitude,
-                          final float phaseSpeed,
-                          final float phaseOffset,
-                          final int color,
-                          final float strokeWidth) {
+                          final WaveStyle waveStyle) {
         final float inset = 24f * density;
         final float step = Math.max(2f * density, 3f * density);
         final float waveWidth = Math.max(1f, width - (2f * inset));
@@ -191,8 +190,8 @@ public final class ZunoWaveSplashView extends View {
         for (float x = inset; x <= width - inset; x += step) {
             final double position = (x - inset) / waveWidth;
             final double angle = (position * Math.PI * 4.2)
-                    + (phase * Math.PI * 2.0 * phaseSpeed)
-                    + phaseOffset;
+                    + (phase * Math.PI * 2.0 * waveStyle.phaseSpeed)
+                    + waveStyle.phaseOffset;
             final float y = baseline + (float) Math.sin(angle) * amplitude;
             if (firstPoint) {
                 wavePath.moveTo(x, y);
@@ -206,9 +205,27 @@ public final class ZunoWaveSplashView extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(strokeWidth);
-        paint.setColor(color);
+        paint.setStrokeWidth(waveStyle.strokeWidth * density);
+        paint.setColor(waveStyle.color);
         canvas.drawPath(wavePath, paint);
         paint.setStyle(Paint.Style.FILL);
+    }
+
+    private static final class WaveStyle {
+        private final float phaseSpeed;
+        private final float phaseOffset;
+        private final int color;
+        private final float strokeWidth;
+
+        private WaveStyle(
+                final float phaseSpeed,
+                final float phaseOffset,
+                final int color,
+                final float strokeWidth) {
+            this.phaseSpeed = phaseSpeed;
+            this.phaseOffset = phaseOffset;
+            this.color = color;
+            this.strokeWidth = strokeWidth;
+        }
     }
 }

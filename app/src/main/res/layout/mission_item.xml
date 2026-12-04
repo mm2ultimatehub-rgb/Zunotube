@@ -1,7 +1,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:layoutDirection="locale">
 
     <RelativeLayout
         android:id="@+id/item_bkg"
@@ -23,9 +24,9 @@
                 android:id="@+id/item_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentLeft="true"
+                android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
-                android:layout_marginLeft="6dp"
+                android:layout_marginStart="6dp"
                 android:singleLine="true"
                 android:text="0%"
                 android:textColor="@color/zuno_red_soft"
@@ -37,9 +38,9 @@
                 style="?attr/buttonBarButtonStyle"
                 android:layout_width="49dp"
                 android:layout_height="49dp"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:layout_marginRight="4dp"
+                android:layout_marginEnd="4dp"
                 android:contentDescription="@string/more_options"
                 android:scaleType="center"
                 android:src="@drawable/ic_more_vert"
@@ -103,7 +104,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/item_name"
-            android:layout_alignParentRight="true"
+            android:layout_alignParentEnd="true"
             android:ellipsize="end"
             android:maxWidth="100dp"
             android:padding="6dp"
