@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand surfaces are shared; actual service names and identities remain intact. -->
-    <color name="light_youtube_primary_color">#F2F7F6</color>
+    <color name="light_youtube_primary_color">#1B1D23</color>
     <color name="light_youtube_accent_color">#087E83</color>
     <color name="dark_youtube_primary_color">#080F12</color>
     <color name="dark_youtube_accent_color">#91E6DF</color>
-    <color name="light_soundcloud_primary_color">#F2F7F6</color>
+    <color name="light_soundcloud_primary_color">#1B1D23</color>
     <color name="light_soundcloud_accent_color">#087E83</color>
     <color name="dark_soundcloud_primary_color">#080F12</color>
     <color name="dark_soundcloud_accent_color">#91E6DF</color>
-    <color name="light_peertube_primary_color">#F2F7F6</color>
+    <color name="light_peertube_primary_color">#1B1D23</color>
     <color name="light_peertube_accent_color">#087E83</color>
     <color name="dark_peertube_primary_color">#080F12</color>
     <color name="dark_peertube_accent_color">#91E6DF</color>
-    <color name="light_media_ccc_primary_color">#F2F7F6</color>
+    <color name="light_media_ccc_primary_color">#1B1D23</color>
     <color name="light_media_ccc_accent_color">#087E83</color>
     <color name="dark_media_ccc_primary_color">#080F12</color>
     <color name="dark_media_ccc_accent_color">#91E6DF</color>
-    <color name="light_bandcamp_primary_color">#F2F7F6</color>
+    <color name="light_bandcamp_primary_color">#1B1D23</color>
     <color name="light_bandcamp_accent_color">#087E83</color>
     <color name="dark_bandcamp_primary_color">#080F12</color>
     <color name="dark_bandcamp_accent_color">#91E6DF</color>
