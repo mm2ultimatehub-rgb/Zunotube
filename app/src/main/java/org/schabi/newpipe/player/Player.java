@@ -82,6 +82,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -1559,6 +1560,50 @@ public final class Player implements PlaybackListener, Listener {
      *
      * @see com.google.android.exoplayer2.Player.Listener#onPlayerError(PlaybackException)
      */
+    private static int findHttpResponseCode(@NonNull final Throwable throwable) {
+        Throwable current = throwable;
+        // ExoPlayer may wrap the HTTP exception, so inspect a bounded cause chain.
+        for (int depth = 0; current != null && depth < 16; depth++) {
+            if (current instanceof HttpDataSource.InvalidResponseCodeException) {
+                return ((HttpDataSource.InvalidResponseCodeException) current).responseCode;
+            }
+            final Throwable cause = current.getCause();
+            if (cause == current) {
+                break;
+            }
+            current = cause;
+        }
+        return -1;
+    }
+
+    /**
+     * Refresh a stale YouTube stream URL once before moving past the current queue item.
+     *
+     * The StreamInfo cache is bypassed by PlayQueueItem on the next source load. The saved
+     * position is restored by the normal playback recovery path.
+     */
+    private boolean refreshCurrentYoutubeStreamAfterHttpError(
+            @NonNull final PlaybackException error) {
+        final int responseCode = findHttpResponseCode(error);
+        if (responseCode != 401 && responseCode != 403 && responseCode != 410) {
+            return false;
+        }
+
+        if (playQueue == null) {
+            return false;
+        }
+
+        final PlayQueueItem currentItem = playQueue.getItem();
+        if (currentItem == null || currentItem.getServiceId() != YouTube.getServiceId()
+                || !currentItem.requestStreamInfoRefresh()) {
+            return false;
+        }
+
+        setRecovery();
+        reloadPlayQueueManager();
+        return true;
+    }
+
     // Any error code not explicitly covered here are either unrelated to NewPipe use case
     // (e.g. DRM) or not recoverable (e.g. Decoder error). In both cases, the player should
     // shut down.
@@ -1579,8 +1624,15 @@ public final class Player implements PlaybackListener, Listener {
                 // switching to the buffering state
                 onBuffering();
                 break;
-            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_BAD_HTTP_STATUS:
+                // A signed CDN URL may have expired; reload fresh YouTube metadata once.
+                if (refreshCurrentYoutubeStreamAfterHttpError(error)) {
+                    isCatchableException = true;
+                } else if (!exoPlayerIsNull() && playQueue != null) {
+                    playQueue.error();
+                }
+                break;
+            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_FILE_NOT_FOUND:
             case ERROR_CODE_IO_NO_PERMISSION:
             case ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED:
