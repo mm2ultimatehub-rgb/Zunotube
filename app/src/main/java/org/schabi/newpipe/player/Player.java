@@ -1552,6 +1552,9 @@ public final class Player implements PlaybackListener, Listener {
      *
      * The StreamInfo cache is bypassed by PlayQueueItem on the next source load. The saved
      * position is restored by the normal playback recovery path.
+     *
+     * @param error the playback error containing the HTTP response, if available
+     * @return whether a fresh YouTube stream load was scheduled
      */
     private boolean refreshCurrentYoutubeStreamAfterHttpError(
             @NonNull final PlaybackException error) {
@@ -1564,9 +1567,9 @@ public final class Player implements PlaybackListener, Listener {
             return false;
         }
 
-        final PlayQueueItem currentItem = playQueue.getItem();
-        if (currentItem == null || currentItem.getServiceId() != YouTube.getServiceId()
-                || !currentItem.requestStreamInfoRefresh()) {
+        final PlayQueueItem queueItem = playQueue.getItem();
+        if (queueItem == null || queueItem.getServiceId() != YouTube.getServiceId()
+                || !queueItem.requestStreamInfoRefresh()) {
             return false;
         }
 
