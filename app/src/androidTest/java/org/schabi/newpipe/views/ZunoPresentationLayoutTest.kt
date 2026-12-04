@@ -53,12 +53,15 @@ class ZunoPresentationLayoutTest {
     @Test
     fun downloadCardActionsStayInLogicalOrderForRtl() {
         val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val arabicLocale = Locale.forLanguageTag("ar")
         val rtlConfiguration = Configuration(appContext.resources.configuration).apply {
-            setLayoutDirection(Locale.forLanguageTag("ar"))
+            setLocale(arabicLocale)
+            setLayoutDirection(arabicLocale)
         }
         val rtlContext = appContext.createConfigurationContext(rtlConfiguration)
         val context = ContextThemeWrapper(rtlContext, R.style.DarkTheme)
         val root = LayoutInflater.from(context).inflate(R.layout.mission_item_linear, null, false)
+        root.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val density = context.resources.displayMetrics.density
 
         val width = (360f * density).toInt()
