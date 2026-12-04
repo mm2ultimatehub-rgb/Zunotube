@@ -196,7 +196,7 @@ public class PlayQueueItem implements Serializable {
         return true;
     }
 
-    private synchronized boolean consumeStreamInfoRefreshRequest() {
+    synchronized boolean consumeStreamInfoRefreshRequest() {
         final boolean forceRefresh = forceStreamInfoRefresh;
         forceStreamInfoRefresh = false;
         return forceRefresh;
