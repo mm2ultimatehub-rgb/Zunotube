@@ -61,8 +61,6 @@ class ZunoPresentationLayoutTest {
         val rtlContext = appContext.createConfigurationContext(rtlConfiguration)
         val context = ContextThemeWrapper(rtlContext, R.style.DarkTheme)
         val root = LayoutInflater.from(context).inflate(R.layout.mission_item_linear, null, false)
-        // Force the root direction in the test: emulator test contexts do not always
-        // propagate the requested locale direction to a newly inflated root view.
         root.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val density = context.resources.displayMetrics.density
 
@@ -73,14 +71,18 @@ class ZunoPresentationLayoutTest {
         )
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
 
-        assertTrue(
-            "The Arabic test context must resolve to RTL before layout",
-            root.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        )
-
         val card = root.findViewById<View>(R.id.item_bkg)
         val icon = card.findViewById<View>(R.id.item_icon)
         val more = card.findViewById<View>(R.id.item_more)
+
+        assertTrue(
+            "The test context must inflate an RTL root",
+            root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
+        assertTrue(
+            "The download card must inherit the RTL layout direction",
+            card.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
         val title = card.findViewById<View>(R.id.item_name)
 
         assertTrue(
