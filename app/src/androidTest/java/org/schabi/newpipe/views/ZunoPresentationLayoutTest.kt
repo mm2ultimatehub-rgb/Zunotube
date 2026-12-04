@@ -61,6 +61,9 @@ class ZunoPresentationLayoutTest {
         val rtlContext = appContext.createConfigurationContext(rtlConfiguration)
         val context = ContextThemeWrapper(rtlContext, R.style.DarkTheme)
         val root = LayoutInflater.from(context).inflate(R.layout.mission_item_linear, null, false)
+        // Force the root direction in the test: emulator test contexts do not always
+        // propagate the requested locale direction to a newly inflated root view.
+        root.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val density = context.resources.displayMetrics.density
 
         val width = (360f * density).toInt()
