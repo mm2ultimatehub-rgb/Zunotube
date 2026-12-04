@@ -43,6 +43,11 @@ public class PlayQueueItem implements Serializable {
     private long recoveryPosition;
     private Throwable error;
 
+    // A stale YouTube CDN URL gets one forced metadata refresh before playback skips the item.
+    private int streamInfoRefreshAttempts;
+    private boolean forceStreamInfoRefresh;
+    private static final int MAX_STREAM_INFO_REFRESH_ATTEMPTS = 1;
+
     public static PlayQueueItem createLocalFile(@NonNull final String title,
                                                 @NonNull final String uri,
                                                 @NonNull final String mimeType,
@@ -177,13 +182,34 @@ public class PlayQueueItem implements Serializable {
         return error;
     }
 
+    /**
+     * Request one fresh StreamInfo load after an expired YouTube CDN URL.
+     *
+     * @return whether a one-time refresh was scheduled
+     */
+    public synchronized boolean requestStreamInfoRefresh() {
+        if (localFile || streamInfoRefreshAttempts >= MAX_STREAM_INFO_REFRESH_ATTEMPTS) {
+            return false;
+        }
+        streamInfoRefreshAttempts++;
+        forceStreamInfoRefresh = true;
+        return true;
+    }
+
+    private synchronized boolean consumeStreamInfoRefreshRequest() {
+        final boolean forceRefresh = forceStreamInfoRefresh;
+        forceStreamInfoRefresh = false;
+        return forceRefresh;
+    }
+
     @NonNull
     public Single<StreamInfo> getStream() {
         if (localFile) {
             throw new IllegalStateException(
                     "Local media must not be resolved by the network extractor");
         }
-        return ExtractorHelper.getStreamInfo(this.serviceId, this.url, false)
+        final boolean forceRefresh = consumeStreamInfoRefreshRequest();
+        return ExtractorHelper.getStreamInfo(this.serviceId, this.url, forceRefresh)
                 .subscribeOn(Schedulers.io())
                 .doOnError(throwable -> error = throwable);
     }
