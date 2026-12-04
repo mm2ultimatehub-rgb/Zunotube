@@ -7,15 +7,15 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="8dp"
     android:layout_marginEnd="8dp"
-    android:layout_marginTop="6dp"
-    android:layout_marginBottom="6dp"
+    android:layout_marginTop="7dp"
+    android:layout_marginBottom="7dp"
     android:background="@drawable/zuno_video_card_background"
     android:foreground="?attr/selectableItemBackground"
     android:clipToOutline="true"
     android:elevation="2dp"
     android:clickable="true"
     android:focusable="true"
-    android:padding="9dp">
+    android:padding="10dp">
 
     <ImageView
         android:id="@+id/itemThumbnailView"
