@@ -7,15 +7,14 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="8dp"
     android:layout_marginEnd="8dp"
-    android:layout_marginTop="7dp"
-    android:layout_marginBottom="7dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
     android:background="@drawable/zuno_video_card_background"
     android:foreground="?attr/selectableItemBackground"
     android:clipToOutline="true"
-    android:elevation="2dp"
     android:clickable="true"
     android:focusable="true"
-    android:padding="10dp">
+    android:padding="9dp">
 
     <ImageView
         android:id="@+id/itemThumbnailView"
@@ -63,7 +62,7 @@
         app:layout_constraintBottom_toTopOf="@+id/itemUploaderView"
         app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
-        app:layout_constraintTop_toBottomOf="@+id/itemProgressView"
+        app:layout_constraintTop_toBottomOf="@+id/itemThumbnailView"
         tools:text="@tools:sample/lorem[10]" />
 
     <org.schabi.newpipe.views.NewPipeTextView
@@ -72,7 +71,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:lines="1"
-        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textAppearance="?android:textAppearanceSmall"
         android:textColor="@color/zuno_muted"
         android:textSize="12sp"
         android:includeFontPadding="false"
@@ -88,7 +87,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:lines="1"
-        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textAppearance="?android:textAppearanceSmall"
         android:textSize="11sp"
         android:includeFontPadding="false"
         android:textColor="@color/zuno_muted"
@@ -102,7 +101,7 @@
         android:id="@+id/itemProgressView"
         style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="0dp"
-        android:layout_height="4dp"
+        android:layout_height="3dp"
         android:progressDrawable="?progress_horizontal_drawable"
         app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
