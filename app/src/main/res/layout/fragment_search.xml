@@ -21,7 +21,10 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/correct_suggestion"
         android:gravity="center"
-        android:padding="12dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:padding="14dp"
+        android:textColor="@color/zuno_muted"
         android:textSize="@dimen/video_item_detail_description_text_size"
         tools:text="Get the latest information from the WHO about coronavirus." />
 
@@ -39,6 +42,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/search_meta_info_separator"
+        android:clipToPadding="false"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
         android:scrollbars="vertical"
         app:layoutManager="LinearLayoutManager"
         tools:listitem="@layout/list_stream_item" />

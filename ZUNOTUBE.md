@@ -6,7 +6,7 @@ ZunoTube is an independently branded Android video client built from the NewPipe
 
 - Display name: ZunoTube
 - Android application ID: `com.mm2ultimatehub.zunotube`
-- Visual identity: graphite, metallic red, and silver
+- Visual identity: graphite, ice-turquoise, and soft silver
 - Main browsing source: YouTube
 - Offline media: downloaded audio and video are available from the in-app Downloads area
 - Background playback: audio uses the persistent media service and its notification controls

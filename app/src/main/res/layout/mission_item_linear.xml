@@ -8,15 +8,15 @@
         android:id="@+id/item_bkg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="6dp"
+        android:layout_margin="8dp"
         android:background="@drawable/zuno_video_card_background"
         android:clipToOutline="true"
-        android:padding="6dp">
+        android:padding="10dp">
 
         <ImageView
             android:id="@+id/item_thumbnail"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
             android:background="@drawable/download_thumbnail_background"
@@ -33,8 +33,8 @@
             android:layout_centerVertical="true"
             android:contentDescription="@string/downloads"
             android:gravity="center"
-            android:padding="15dp"
-            android:scaleType="fitXY"
+            android:padding="18dp"
+            android:scaleType="centerInside"
             app:tint="@color/zuno_silver" />
 
         <org.schabi.newpipe.views.NewPipeTextView
@@ -47,7 +47,7 @@
             android:padding="6dp"
             android:text="XXX.xx"
             android:textColor="@color/zuno_text"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <org.schabi.newpipe.views.NewPipeTextView
@@ -60,7 +60,7 @@
             android:singleLine="true"
             android:text="100.00MB"
             android:textColor="@color/zuno_muted"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/item_status"
@@ -91,7 +91,7 @@
             android:singleLine="true"
             android:text=""
             android:textColor="@color/zuno_muted"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <ImageView
             android:id="@+id/item_more"
