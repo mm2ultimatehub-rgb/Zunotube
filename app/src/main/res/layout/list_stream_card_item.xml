@@ -9,11 +9,10 @@
     android:layout_marginEnd="8dp"
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
-    android:padding="10dp"
+    android:padding="9dp"
     android:background="@drawable/zuno_video_card_background"
     android:foreground="?attr/selectableItemBackground"
     android:clipToOutline="true"
-    android:elevation="2dp"
     android:clickable="true"
     android:focusable="true">
 
@@ -61,6 +60,7 @@
         android:maxLines="2"
         android:textAppearance="?textAppearanceListItem"
         android:textColor="@color/zuno_text"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:includeFontPadding="false"
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
@@ -103,10 +103,10 @@
         android:id="@+id/itemProgressView"
         style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="0dp"
-        android:layout_height="4dp"
+        android:layout_height="3dp"
         android:progressDrawable="?progress_horizontal_drawable"
         app:layout_constraintBottom_toBottomOf="@id/itemThumbnailView"
-        app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
-        app:layout_constraintStart_toStartOf="@+id/itemThumbnailView" />
+        app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
+        app:layout_constraintStart_toStartOf="@id/itemThumbnailView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
