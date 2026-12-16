@@ -23,7 +23,6 @@
         android:background="@drawable/zuno_thumbnail_background"
         android:clipToOutline="true"
         android:src="@drawable/placeholder_thumbnail_video"
-        app:layout_constraintBottom_toTopOf="@+id/itemProgressView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
