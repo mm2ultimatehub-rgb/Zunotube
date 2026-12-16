@@ -230,6 +230,13 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    @Override
+    public void onDestroyView() {
+        kioskCategoriesScroll = null;
+        kioskCategoryContainer = null;
+        super.onDestroyView();
+    }
+
     /*//////////////////////////////////////////////////////////////////////////
     // Menu
     //////////////////////////////////////////////////////////////////////////*/
