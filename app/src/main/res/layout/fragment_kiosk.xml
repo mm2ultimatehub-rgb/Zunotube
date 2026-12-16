@@ -5,10 +5,34 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <HorizontalScrollView
+        android:id="@+id/kiosk_categories_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_alignParentTop="true"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:overScrollMode="never"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/kiosk_category_container"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+
+    </HorizontalScrollView>
+
     <org.schabi.newpipe.views.NewPipeRecyclerView
         android:id="@+id/items_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_below="@id/kiosk_categories_scroll"
         android:scrollbars="vertical"
         tools:listitem="@layout/list_stream_item" />
 
@@ -51,7 +75,6 @@
 
     </LinearLayout>
 
-    <!--ERROR PANEL-->
     <include
         android:id="@+id/error_panel"
         layout="@layout/error_panel"
@@ -64,8 +87,8 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="1dp"
         android:layout_alignParentTop="true"
-        android:background="?attr/toolbar_shadow" />
+        android:background="@color/zuno_border" />
 
 </RelativeLayout>

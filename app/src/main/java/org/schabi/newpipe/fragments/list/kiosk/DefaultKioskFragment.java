@@ -30,6 +30,7 @@ public class DefaultKioskFragment extends KioskFragment {
                 currentWorker.dispose();
             }
             updateSelectedDefaultKiosk();
+            refreshKioskCategories();
             reloadContent();
         }
     }
