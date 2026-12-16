@@ -484,6 +484,18 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
      * @return ItemViewMode
      */
     protected ItemViewMode getItemViewMode() {
-        return ThemeHelper.getItemViewMode(requireContext());
+        final ItemViewMode preferredMode = ThemeHelper.getItemViewMode(requireContext());
+        if (useAsFrontPage && preferredMode == ItemViewMode.LIST) {
+            final String configuredMode = PreferenceManager.getDefaultSharedPreferences(
+                    requireContext()).getString(getString(R.string.list_view_mode_key),
+                    getString(R.string.list_view_mode_value));
+            // Give the phone home feed the full-width YouTube-style presentation by default.
+            // Explicit LIST/GRID/CARD choices remain respected, and AUTO still uses GRID on
+            // large landscape screens. Search and detail pages are not front-page fragments.
+            if (configuredMode.equals(getString(R.string.list_view_mode_auto_key))) {
+                return ItemViewMode.CARD;
+            }
+        }
+        return preferredMode;
     }
 }
