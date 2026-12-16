@@ -5,16 +5,15 @@
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginTop="6dp"
-    android:layout_marginBottom="6dp"
-    android:background="@drawable/zuno_video_card_background"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="9dp"
+    android:layout_marginBottom="9dp"
+    android:background="@android:color/transparent"
     android:foreground="?attr/selectableItemBackground"
-    android:clipToOutline="true"
     android:clickable="true"
     android:focusable="true"
-    android:padding="9dp">
+    android:padding="0dp">
 
     <ImageView
         android:id="@+id/itemThumbnailView"
