@@ -54,73 +54,66 @@ object PoTokenProviderImpl : PoTokenProvider {
         // just a helper class since Kotlin does not have builtin support for 4-tuples
         data class Quadruple<T1, T2, T3, T4>(val t1: T1, val t2: T2, val t3: T3, val t4: T4)
 
-        val (poTokenGenerator, visitorData, streamingPot, hasBeenRecreated) =
-            synchronized(WebPoTokenGenLock) {
-                val shouldRecreate = webPoTokenGenerator == null || forceRecreate ||
-                    webPoTokenGenerator!!.isExpired()
+        return try {
+            val (poTokenGenerator, visitorData, streamingPot, _) =
+                synchronized(WebPoTokenGenLock) {
+                    val shouldRecreate = webPoTokenGenerator == null || forceRecreate ||
+                        webPoTokenGenerator!!.isExpired()
 
-                if (shouldRecreate) {
-                    val innertubeClientRequestInfo = InnertubeClientRequestInfo.ofWebClient()
-                    innertubeClientRequestInfo.clientInfo.clientVersion =
-                        YoutubeParsingHelper.getClientVersion()
+                    if (shouldRecreate) {
+                        val innertubeClientRequestInfo = InnertubeClientRequestInfo.ofWebClient()
+                        innertubeClientRequestInfo.clientInfo.clientVersion =
+                            YoutubeParsingHelper.getClientVersion()
 
-                    webPoTokenVisitorData = YoutubeParsingHelper.getVisitorDataFromInnertube(
-                        innertubeClientRequestInfo,
-                        NewPipe.getPreferredLocalization(),
-                        NewPipe.getPreferredContentCountry(),
-                        YoutubeParsingHelper.getYouTubeHeaders(),
-                        YoutubeParsingHelper.YOUTUBEI_V1_URL,
-                        null,
-                        false
+                        webPoTokenVisitorData = YoutubeParsingHelper.getVisitorDataFromInnertube(
+                            innertubeClientRequestInfo,
+                            NewPipe.getPreferredLocalization(),
+                            NewPipe.getPreferredContentCountry(),
+                            YoutubeParsingHelper.getYouTubeHeaders(),
+                            YoutubeParsingHelper.YOUTUBEI_V1_URL,
+                            null,
+                            false
+                        )
+                        // Close the previous generator on the main thread before replacing it.
+                        webPoTokenGenerator?.let {
+                            Handler(Looper.getMainLooper()).post { it.close() }
+                        }
+
+                        // Generate the streaming token first; YouTube requires this ordering.
+                        webPoTokenGenerator = PoTokenWebView
+                            .newPoTokenGenerator(App.instance).blockingGet()
+                        webPoTokenStreamingPot = webPoTokenGenerator!!
+                            .generatePoToken(webPoTokenVisitorData!!).blockingGet()
+                    }
+
+                    Quadruple(
+                        webPoTokenGenerator!!,
+                        webPoTokenVisitorData!!,
+                        webPoTokenStreamingPot!!,
+                        shouldRecreate
                     )
-                    // close the current webPoTokenGenerator on the main thread
-                    webPoTokenGenerator?.let { Handler(Looper.getMainLooper()).post { it.close() } }
-
-                    // create a new webPoTokenGenerator
-                    webPoTokenGenerator = PoTokenWebView
-                        .newPoTokenGenerator(App.instance).blockingGet()
-
-                    // The streaming poToken needs to be generated exactly once before generating
-                    // any other (player) tokens.
-                    webPoTokenStreamingPot = webPoTokenGenerator!!
-                        .generatePoToken(webPoTokenVisitorData!!).blockingGet()
                 }
 
-                return@synchronized Quadruple(
-                    webPoTokenGenerator!!,
-                    webPoTokenVisitorData!!,
-                    webPoTokenStreamingPot!!,
-                    shouldRecreate
-                )
+            // Multiple video-specific player tokens may be generated in parallel after the
+            // shared visitor/streaming token pair has been initialized.
+            val playerPot = poTokenGenerator.generatePoToken(videoId).blockingGet()
+
+            if (BuildConfig.DEBUG) {
+                // Never write authentication tokens or visitor data to logcat.
+                Log.d(TAG, "PoToken generated successfully for video $videoId")
             }
 
-        val playerPot = try {
-            // Not using synchronized here, since poTokenGenerator would be able to generate
-            // multiple poTokens in parallel if needed. The only important thing is for exactly one
-            // visitorData/streaming poToken to be generated before anything else.
-            poTokenGenerator.generatePoToken(videoId).blockingGet()
-        } catch (throwable: Throwable) {
-            if (hasBeenRecreated) {
-                // the poTokenGenerator has just been recreated (and possibly this is already the
-                // second time we try), so there is likely nothing we can do
-                throw throwable
-            } else {
-                // retry, this time recreating the [webPoTokenGenerator] from scratch;
-                // this might happen for example if NewPipe goes in the background and the WebView
-                // content is lost
-                Log.e(TAG, "Failed to obtain poToken, retrying", throwable)
-                return getWebClientPoToken(videoId = videoId, forceRecreate = true)
+            PoTokenResult(visitorData, playerPot, streamingPot)
+        } catch (e: RuntimeException) {
+            if (forceRecreate) {
+                // One fresh-WebView attempt has already been made; preserve the original failure.
+                throw e
             }
-        }
 
-        if (BuildConfig.DEBUG) {
-            Log.d(
-                TAG,
-                "poToken for $videoId: playerPot=$playerPot, " +
-                    "streamingPot=$streamingPot, visitor_data=$visitorData"
-            )
+            // This also covers failures during BotGuard Create/GenerateIT and the initial
+            // streaming-token request, not only the later per-video player token request.
+            Log.w(TAG, "PoToken initialization failed; retrying once with a fresh WebView", e)
+            getWebClientPoToken(videoId = videoId, forceRecreate = true)
         }
-
-        return PoTokenResult(visitorData, playerPot, streamingPot)
     }
 }
