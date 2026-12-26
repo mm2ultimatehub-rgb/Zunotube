@@ -51,11 +51,8 @@ object PoTokenProviderImpl : PoTokenProvider {
      * [PoTokenGenerator.generatePoToken] was called
      */
     private fun getWebClientPoToken(videoId: String, forceRecreate: Boolean): PoTokenResult {
-        // just a helper class since Kotlin does not have builtin support for 4-tuples
-        data class Quadruple<T1, T2, T3, T4>(val t1: T1, val t2: T2, val t3: T3, val t4: T4)
-
         return try {
-            val (poTokenGenerator, visitorData, streamingPot, _) =
+            val (poTokenGenerator, visitorData, streamingPot) =
                 synchronized(WebPoTokenGenLock) {
                     val shouldRecreate = webPoTokenGenerator == null || forceRecreate ||
                         webPoTokenGenerator!!.isExpired()
@@ -86,11 +83,10 @@ object PoTokenProviderImpl : PoTokenProvider {
                             .generatePoToken(webPoTokenVisitorData!!).blockingGet()
                     }
 
-                    Quadruple(
+                    Triple(
                         webPoTokenGenerator!!,
                         webPoTokenVisitorData!!,
-                        webPoTokenStreamingPot!!,
-                        shouldRecreate
+                        webPoTokenStreamingPot!!
                     )
                 }
 
