@@ -152,14 +152,14 @@ class PoTokenWebView private constructor(
     @JavascriptInterface
     fun onRunBotguardResult(botguardResponse: String) {
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "botguardResponse: $botguardResponse")
+            Log.d(TAG, "BotGuard challenge completed")
         }
         makeBotguardServiceRequest(
             "https://www.youtube.com/api/jnn/v1/GenerateIT",
             "[ \"$REQUEST_KEY\", \"$botguardResponse\" ]"
         ) { responseBody ->
             if (BuildConfig.DEBUG) {
-                Log.d(TAG, "GenerateIT response: $responseBody")
+                Log.d(TAG, "GenerateIT response received")
             }
             val (integrityToken, expirationTimeInSeconds) = parseIntegrityTokenData(responseBody)
 
@@ -223,7 +223,7 @@ class PoTokenWebView private constructor(
     @JavascriptInterface
     fun onObtainPoTokenResult(identifier: String, poTokenU8: String) {
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+            Log.d(TAG, "Raw poToken bytes received for identifier=$identifier")
         }
         val poToken = try {
             u8ToBase64(poTokenU8)
@@ -233,7 +233,7 @@ class PoTokenWebView private constructor(
         }
 
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+            Log.d(TAG, "poToken generated for identifier=$identifier")
         }
         popPoTokenEmitter(identifier)?.onSuccess(poToken)
     }

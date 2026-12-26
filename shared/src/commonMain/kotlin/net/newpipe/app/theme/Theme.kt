@@ -100,7 +100,18 @@ private val darkScheme = darkColorScheme(
     surfaceContainerHighest = surfaceContainerHighestDark
 )
 
-private val blackScheme = darkScheme.copy(surface = Color.Black)
+// AMOLED mode keeps every elevated surface in the same black/graphite family,
+// instead of leaving dark-theme cards floating on a mismatched charcoal surface.
+private val blackScheme = darkScheme.copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceDim = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF050A0C),
+    surfaceContainer = Color(0xFF080F11),
+    surfaceContainerHigh = Color(0xFF0B1214),
+    surfaceContainerHighest = Color(0xFF111F22)
+)
 
 /**
  * Gets current color scheme chosen by the user
