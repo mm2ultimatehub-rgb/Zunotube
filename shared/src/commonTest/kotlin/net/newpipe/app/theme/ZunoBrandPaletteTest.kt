@@ -5,6 +5,7 @@
 package net.newpipe.app.theme
 
 import androidx.compose.ui.graphics.Color
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -50,7 +51,7 @@ class ZunoBrandPaletteTest {
             return if (value <= 0.04045) {
                 value / 12.92
             } else {
-                Math.pow((value + 0.055) / 1.055, 2.4)
+                ((value + 0.055) / 1.055).pow(2.4)
             }
         }
 
